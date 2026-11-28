@@ -25,6 +25,18 @@ object ScalaTestAssertions extends org.scalatest.matchers.should.Matchers:
     List(1) should be ( // assertion
       List(1)
     )
+    List( // assertion
+      1
+    ) should not equal (List(2))
+    List(1) should (equal ( // assertion
+      List(1)
+    ))
+    List(1) should have length (
+      1
+    )
+    List(1) should (have length (
+      1
+    ))
     List(1) should equal (List(1))
     check(true)
 
@@ -37,6 +49,7 @@ object ScalaTestMust extends org.scalatest.matchers.must.Matchers:
 
 object ProjectAssertions:
   def check(value: Boolean): Unit = ()
+  def check(value: String): Unit = ()
   def expectFailure(operation: => Unit): Unit = ()
   def notRegistered(value: String): Unit = ()
 
@@ -52,6 +65,9 @@ object ProjectAssertionCalls:
     }
     notRegistered(
       "control"
+    )
+    verify(
+      "unregistered overload"
     )
     verify(true)
 

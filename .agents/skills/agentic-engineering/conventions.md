@@ -88,6 +88,8 @@ Use each `CV` code as a stable review identifier. Each code covers every obligat
 #### CV-14: Scala pattern roles
 
 - When a branch uses all fields, destructure case classes and enum cases in pattern matches and callbacks.
+- For product patterns outside the Scalafix gate, bind the value and read fields by name when a branch only projects some fields. Prefer `case item: ImportResult.Imported => item.id` to `case ImportResult.Imported(id, _, _) => id`.
+- Keep extractor and field tests that decide whether the branch matches, such as `case EmailParts(local, "example.com") => local`.
 - Give used fields in tuple patterns meaningful names and use wildcards for the others.
 
 ### Modules and results

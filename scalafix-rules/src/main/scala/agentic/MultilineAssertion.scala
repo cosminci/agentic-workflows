@@ -27,27 +27,51 @@ final class MultilineAssertion(additionalAssertions: Set[String], additionalExce
 
   private val assertionApis = Map(
     "org/scalatest/Assertions#" -> Set("assert", "assertResult", "assertDoesNotCompile", "assertCompiles", "assertTypeError"),
-    "org/scalatest/matchers/should/Matchers#" -> Set("should", "shouldBe", "shouldEqual", "shouldNot"),
-    "org/scalatest/matchers/must/Matchers#" -> Set("must", "mustBe", "mustEqual", "mustNot"),
+    "org/scalatest/matchers/should/Matchers#" -> Set("shouldBe", "shouldEqual"),
+    "org/scalatest/matchers/must/Matchers#" -> Set("mustBe", "mustEqual"),
     "org/scalatest/matchers/dsl/ResultOfNotWordForAny#" -> Set("apply", "be", "equal")
+  )
+
+  private val matcherEntrypoints = Map(
+    "org/scalatest/matchers/should/Matchers#" -> Set("should", "shouldNot"),
+    "org/scalatest/matchers/must/Matchers#" -> Set("must", "mustNot")
+  )
+
+  private val matcherOperands = Map(
+    "org/scalatest/matchers/dsl/MatcherWords#" -> Set("equal"),
+    "org/scalatest/matchers/dsl/BeWord#" -> Set("apply")
   )
 
   override def fix(implicit doc: SemanticDocument): Patch =
     doc.tree.collect {
       case call: Term.Apply if DesignSignal.multiline(call) && !appliedAgain(call) =>
-        report(call, targetSymbol(call.fun))
+        report(call, targetSymbol(call.fun), firstArguments(call))
       case call: Term.ApplyInfix if DesignSignal.multiline(call) && !appliedAgain(call) =>
-        report(call, call.op.symbol.value)
+        report(call, call.op.symbol.value, call.argClause.values)
     }.asPatch
 
-  private def report(call: Term, symbol: String): Patch =
+  private def report(call: Term, symbol: String, arguments: List[Term])(implicit doc: SemanticDocument): Patch =
     if (additionalExceptionAssertions(symbol) || matches(exceptionApis, symbol) ||
         munit(symbol, Set("intercept", "interceptMessage")))
       DesignSignal.error(call, "Multiline exception assertion: look for setup that can throw first. Prepare inputs outside; check only the operation under test.")
     else if (additionalAssertions(symbol) || matches(assertionApis, symbol) ||
+        (matches(matcherEntrypoints, symbol) && arguments.exists(supportedMatcher)) ||
         munit(symbol, Set("assert", "assertEquals", "assertNotEquals", "assertNoDiff")))
       DesignSignal.error(call, "Multiline assertion: look for setup or actions inside the check. Name large operands only when that makes the full outcome clearer.")
     else Patch.empty
+
+  private def supportedMatcher(operand: Term)(implicit doc: SemanticDocument): Boolean =
+    matches(matcherOperands, targetSymbol(operand)) || (operand match {
+      case application: Term.Apply => application.fun.symbol.value == "org/scalatest/matchers/dsl/MatcherWords#be."
+      case _ => false
+    })
+
+  @annotation.tailrec
+  private def firstArguments(call: Term.Apply): List[Term] =
+    call.fun match {
+      case inner: Term.Apply => firstArguments(inner)
+      case _ => call.argClause.values
+    }
 
   private def matches(apis: Map[String, Set[String]], symbol: String): Boolean =
     apis.exists { case (owner, names) => names.exists(name => symbol.startsWith(s"$owner$name(")) }

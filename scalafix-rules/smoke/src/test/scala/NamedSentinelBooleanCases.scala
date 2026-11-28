@@ -5,7 +5,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 final case class Toggle(name: String, enabled: Boolean)
 final class Schedule(name: String, enabled: Boolean, repeated: Boolean)
 
-object NamedBooleanArgumentsFixture:
+object NamedSentinelBooleanCases:
   private def configure(name: String, enabled: Boolean) = Toggle(name, enabled)
   private def enable(enabled: Boolean) = enabled
   private def curried(name: String)(enabled: Boolean) = Toggle(name, enabled)
