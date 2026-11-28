@@ -30,46 +30,6 @@ final class MultilineEitherCond extends SemanticRule("MultilineEitherCond") {
     }.asPatch
 }
 
-class NamedSentinelArguments extends SemanticRule("NamedSentinelArguments") {
-  override def fix(implicit doc: SemanticDocument): Patch =
-    doc.tree.collect {
-      case call: Term.Apply if call.argClause.values.size > 1 =>
-        opaqueArguments(call).map { argument =>
-          DesignSignal.error(argument,
-            "Positional empty, zero or Unit value hides its parameter role; this often signals interchangeable primitive or optional fields. Name the argument or model the role with a domain type.")
-        }.asPatch
-    }.asPatch
-
-  private def opaqueArguments(call: Term.Apply)(implicit doc: SemanticDocument) = {
-    val symbol = call.fun.symbol.value
-    val arguments = call.argClause.values
-    if (symbol.startsWith("scala/util/Either.cond(")) arguments.filter(_.is[Lit.Unit])
-    else if (rootPackage(call).exists(prefix => symbol.startsWith(s"$prefix/"))) arguments.filter(opaque)
-    else Nil
-  }
-
-  private def rootPackage(tree: Tree): Option[String] =
-    tree.parent.flatMap(parent => rootPackage(parent).orElse(packageRoot(parent)))
-
-  private def packageRoot(tree: Tree): Option[String] =
-    tree match {
-      case pkg: Pkg => Some(pkg.ref.syntax.takeWhile(_ != '.'))
-      case _ => None
-    }
-
-  private def opaque(argument: Term)(implicit doc: SemanticDocument): Boolean =
-    argument match {
-      case Lit.Int(0) | Lit.Long(0L) | Lit.String("") | _: Lit.Unit => true
-      case Lit.Float(value) => value.toFloat == 0.0f
-      case Lit.Double(value) => value.toDouble == 0.0d
-      case typed: Term.ApplyType => opaque(typed.fun)
-      case _ =>
-        val symbol = argument.symbol.value
-        symbol == "scala/None." || symbol == "scala/package.Nil." ||
-          symbol.startsWith("scala/Option.empty(")
-    }
-}
-
 class OptionEitherBindingNames extends SemanticRule("OptionEitherBindingNames") {
   private val optionGuidance = "Use maybeX for optional facts. Check that absence is not hiding a failure."
   private val eitherGuidance = "Use a Result suffix for Either. Use named cases for distinct business outcomes."
@@ -128,40 +88,5 @@ class OptionEitherBindingNames extends SemanticRule("OptionEitherBindingNames") 
           case _ => false
         }
       case _ => false
-    }
-}
-
-class MultilineAssertion extends SemanticRule("MultilineAssertion") {
-  override def fix(implicit doc: SemanticDocument): Patch =
-    doc.tree.collect {
-      case call: Term.Apply if DesignSignal.multiline(call) && outermost(call) && assertion(call) =>
-        DesignSignal.error(call, assertionGuidance(call))
-    }.asPatch
-
-  private def outermost(call: Term.Apply): Boolean =
-    !call.parent.exists {
-      case parent: Term.Apply => parent.fun eq call
-      case _ => false
-    }
-
-  private def assertionGuidance(call: Term.Apply)(implicit doc: SemanticDocument): String =
-    if (assertionSymbol(call).contains("#intercept"))
-      "Multiline exception assertion: setup may throw first. Prepare inputs outside; intercept only the operation under test."
-    else
-      "Multiline assertion: setup or action may be hidden. Separate them from the check and name substantial actual or expected values."
-
-  private def assertion(term: Term)(implicit doc: SemanticDocument): Boolean = {
-    val symbol = assertionSymbol(term)
-    symbol.startsWith("munit/") &&
-      Set("assert", "assertEquals", "assertNotEquals", "assertNoDiff", "intercept", "interceptMessage")
-        .exists(name => symbol.contains(s"#$name("))
-  }
-
-  @annotation.tailrec
-  private def assertionSymbol(term: Term)(implicit doc: SemanticDocument): String =
-    term match {
-      case call: Term.Apply => assertionSymbol(call.fun)
-      case call: Term.ApplyType => assertionSymbol(call.fun)
-      case target => target.symbol.value
     }
 }
