@@ -31,6 +31,16 @@ Use the [Scala convention evidence table](templates/review.md#scala-convention-e
 
 Block closure for a missing verdict, missing evidence or a violation without an approved exception. Report violations by code and source location. After a later change, repeat both passes for affected evidence.
 
+### CV-01 merge pilot
+
+1. For a PR that changes Scala source, appoint a reviewer independent of the implementer for the [CV-01](conventions.md#cv-01-method-and-value-names) double-check. Review each affected name from its call sites and declaration. Record what the operation does at the caller; for a property, record the fact it exposes.
+
+2. Resolve findings before approval. The reviewer must approve the final PR head from a GitHub account other than the PR author's. Put `CV-01: PASS` on its own line and cite the declarations and representative callers below it. If no affected name needs review, use `CV-01: N/A` and give the reason from the diff.
+
+3. Before merging, read the evidence and run `python3 scripts/scala_review.py OWNER/REPO PR_NUMBER --reviewer LOGIN` from the trusted shared checkout with the target account's `GH_TOKEN`. Use the printed SHA with `gh pr merge --match-head-commit`. If the check fails, leave the PR open until it has current evidence.
+
+The command checks the selected reviewer's approval and its commit, not the quality of the reasoning. It is a merge procedure, not a GitHub branch rule.
+
 ## Examination and closure
 
 - Examine source against each applicable rule, including every convention in the applicable sections. Record the examined scope and the scope reason for any exclusion.
