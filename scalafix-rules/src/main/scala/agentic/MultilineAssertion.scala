@@ -39,7 +39,8 @@ final class MultilineAssertion(additionalAssertions: Set[String], additionalExce
 
   private val matcherOperands = Map(
     "org/scalatest/matchers/dsl/MatcherWords#" -> Set("equal"),
-    "org/scalatest/matchers/dsl/BeWord#" -> Set("apply")
+    "org/scalatest/matchers/dsl/BeWord#" -> Set("apply"),
+    "org/scalatest/matchers/dsl/NotWord#" -> Set("equal")
   )
 
   override def fix(implicit doc: SemanticDocument): Patch =

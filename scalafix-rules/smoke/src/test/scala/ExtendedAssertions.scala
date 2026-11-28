@@ -31,6 +31,9 @@ object ScalaTestAssertions extends org.scalatest.matchers.should.Matchers:
     List(1) should (equal ( // assertion
       List(1)
     ))
+    List(1) should (not equal ( // assertion
+      List(2)
+    ))
     List(1) should have length (
       1
     )
