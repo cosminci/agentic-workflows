@@ -1,4 +1,4 @@
-package agentic
+package rules
 
 import java.nio.file.{Files, Path}
 import scala.jdk.CollectionConverters._

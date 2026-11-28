@@ -4,6 +4,8 @@ Consumers resolve `com.cosminci:scalafix-custom-rules_2.13` through `scalafixDep
 
 ## Rule guide
 
+Each rule has its own file in the top-level [`rules` package](src/main/scala/rules). Consumers select rules by their existing short names.
+
 Semantic rules require SemanticDB. Scalafix diagnostics explain what to investigate when a rule fires. See the [Scala 3 fixtures](smoke/src/test/scala) for exact triggers and controls.
 
 | Rule | Flags |
