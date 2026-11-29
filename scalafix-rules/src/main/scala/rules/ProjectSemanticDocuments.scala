@@ -1,4 +1,4 @@
-package agentic
+package rules
 
 import java.nio.file.{Files, Path}
 import java.util.jar.JarFile

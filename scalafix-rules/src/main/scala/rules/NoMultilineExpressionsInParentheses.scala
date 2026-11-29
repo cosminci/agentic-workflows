@@ -1,4 +1,4 @@
-package agentic
+package rules
 
 import scala.collection.mutable
 import scala.meta._

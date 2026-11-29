@@ -1,4 +1,4 @@
-package agentic
+package rules
 
 import metaconfig.Configured
 import scala.meta._
