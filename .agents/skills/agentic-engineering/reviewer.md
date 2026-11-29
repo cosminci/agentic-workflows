@@ -61,12 +61,13 @@ The command checks the selected reviewer's approval and its commit, not the qual
 - Get execution's scoped approval for proposed scope/guarantee changes or exceptions.
 - Close only after all candidate files are examined, findings are corrected and mandatory checks have no errors.
 
-Architecture, conventions and design findings remain blocking without a runtime bug. A coverage result does not prove complete behavior or design.
+Any open finding fails the review, including architecture, convention and design findings without a runtime bug. A coverage result does not prove complete behavior or design.
 
 ## Independent review
 
 - Keep one review phase per PR when independent review is mandatory.
 - Start a new reviewer that can receive messages. Save its ID and report path.
+- Run the reviewer on Claude Opus, or on another model family when Claude implemented the change. Record both model IDs in the report.
 - Give scope, baseline/candidate, maintainer intent, decisions, constraints, sources, open questions and report path.
 - Give source before implementer conclusions. Keep disputed questions open without a predetermined verdict.
 - Require the reviewer to examine rules independently, including precedent applicability and affected document owners.
@@ -88,4 +89,4 @@ Use execution's fallback when mandatory review is unavailable or prohibited.
 - For a changed review rule, independently replay the missed case and a valid control.
 - Record candidate, rule, verdict and consumer effect using [replay examples](references/examples.md#review-replays).
 - Verify the final repaired source. Added guidance or token detection alone is not enforcement proof.
-- After more than one miss, examine the enforcement mechanism instead of expanding a symptom list.
+- After more than one miss, examine the enforcement mechanism instead of expanding a symptom list. When a build check can detect the defect class, add one, such as an ArchUnit or Scalafix rule.
