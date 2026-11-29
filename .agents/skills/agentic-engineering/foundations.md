@@ -72,6 +72,8 @@ Add complexity only for delivered value.
 - Give a delivered-value reason for complexity.
 - Compare applicable alternatives with the smallest number of assumptions and components.
 - Examine a much smaller design for the same value.
+- Choose the simplest resulting design, not the smallest diff. A shortcut that weakens correctness, ownership or maintainability is not simple.
+- Refactor as much as necessary to keep the resulting design simple, inside [approved scope](executor.md#understand-and-decide).
 - Get maintainer agreement before a scope decrease.
 - Before a spec, record what to keep, change, add or divide, with reasons.
 - Examine the decision again when evidence changes.
