@@ -99,7 +99,11 @@ Use each `CV` code as a stable review identifier. Each code covers every obligat
 - Use a caller-defined trait, companion `make`, private final class `Live<CompanionObjectName>` and companion-owned results for business modules.
 - For `UserRepository`, use implementation name `LiveUserRepository`.
 - Keep module machinery out of domain types.
-- Keep public helpers as factories or utilities without business policy.
+- Keep business decisions in usecase implementations. In business modules, use Scala objects for definitions such as codecs and result types, and for factories without business policy.
+- If an object makes a business decision, trace its callers and find the usecase that owns the decision. A direct call to the object gives the caller no dependency to substitute in a test.
+- If the caller owns the decision, keep it in the calling operation or a private method on its implementation.
+- If the decision has a separate owner, use its existing contract. Add an injected trait only for a necessary [independent responsibility](principles.md#evolve-existing-responsibilities).
+- If the callers mix responsibilities, correct their boundaries before selecting an extraction.
 
 #### CV-21: Result contract
 

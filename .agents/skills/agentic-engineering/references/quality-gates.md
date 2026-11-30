@@ -27,7 +27,7 @@ For Scala, use the [two convention passes](../reviewer.md#scala-convention-passe
 | [Design signals](../principles.md#guardrails) | Baseline/current owner and suite size, wide APIs, bulky operands, sequencing, fixture dependencies, suspected defect and caller effect. |
 | [Shared conventions](../conventions.md#shared) | Method behavior against the name at its call sites, value roles, scenario order and complete observable assertions after formatting. |
 | [Scala syntax](../conventions.md#syntax) | Production and test gate results, plus manual evidence for uncovered declarations, expressions and calls. Examine argument roles and return-type contracts even when the gates pass. |
-| [Modules and results](../conventions.md#modules-and-results) | Trait/factory/implementation/result declarations, public helpers and operation outcome distinctions. |
+| [Modules and results](../conventions.md#modules-and-results) | Trait/factory/implementation/result declarations and operation outcome distinctions. Trace object helpers, including private helpers, from their callers to find who makes each business decision and which dependencies the caller can substitute. |
 | [Sequencing](../conventions.md#sequencing) | Gate results and uncovered cases in changed comprehensions. Examine dependency order and abstraction levels. Record the reason and scoped approval for kept mixed bindings. |
 | [Codecs and refinements](../conventions.md#codecs-and-refinements) | Declarations, callers, consumers, explicit/implicit construction sites, safety proof and suppressions. |
 | [Suites and assertions](../conventions.md#suites-and-assertions) | Existing scenario changes, setups, builder returns, Refs, resource controls, table rows, full expected results and suite owner. |
