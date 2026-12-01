@@ -213,6 +213,10 @@ Use [the review procedure](../reviewer.md#reported-misses) to run these candidat
 | One client contains independently variable book-search and exact-lookup rules | Block | Independent policies change together without necessity. |
 | Thin book-search/exact-lookup wrappers delegate those policies to that client | Block | Wrappers do not change ownership. The same coupling stays. |
 | Different ports contain independently variable external search and exact lookup | Pass | Different responsibilities and failure contracts stay local. |
+| A usecase calls a private object to select a business fallback | Block | [CV-20](../conventions.md#cv-20-business-module-boundary): the object makes a business decision and the caller cannot substitute it. |
+| The usecase selects its fallback in a private method on its implementation | Pass | [CV-20](../conventions.md#cv-20-business-module-boundary): the decision stays with its owner and the test verifies the usecase outcome. |
+| A new injected trait wraps the same fallback with no separate responsibility | Block | [CV-20](../conventions.md#cv-20-business-module-boundary): the trait adds a dependency without an independent responsibility. |
+| A usecase companion defines result types and a factory that constructs the usecase | Pass | [CV-20](../conventions.md#cv-20-business-module-boundary): the companion defines results and constructs the instance without making business decisions. |
 | An additional adapter only coordinates injected application ports and claims a seam suite | Block | Internal collaboration is an application operation, not an external seam. |
 | An adapter makes multiple external calls for one port | Pass | Fetch/decode/snapshot assembly stays at the supplying boundary. |
 | A database adapter selects the user's eligible chapter or business fallback before a write | Block | Usecase ownership: storage mechanics select business policy. |
