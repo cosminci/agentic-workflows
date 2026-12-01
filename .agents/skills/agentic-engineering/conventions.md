@@ -30,8 +30,9 @@ Use only exceptions specified by the rule owner or approved through [execution](
 
 - Assert full observable outcomes in tests.
 - Keep test setup deterministic and local to its scenario.
-- Put blank lines between Arrange, Act and Assert.
-- Put test data in semantic scenario order.
+- Separate Arrange, Act and Assert with blank lines outside `for` comprehensions.
+- In tests that use `for`, put pure setup before the comprehension, bind effectful setup and the action without gaps, and put assertions in `yield`.
+- Order scenarios from the module's core guarantees to secondary behavior and edge cases. Keep table rows in semantic order.
 - Use table tests for cases with only input differences.
 - Give suites names for their production boundaries.
 - Start case names with `should`, after the runner prefix when necessary.
@@ -166,7 +167,7 @@ Use each `CV` code as a stable review identifier. Each code covers every obligat
 
 #### CV-51: Builders and substitutes
 
-- Give suite-local `buildX` helpers scenario-variable responses.
+- Use one suite-local `buildX` when the module needs a builder. Give it scenario-variable responses.
 - Use fixed response values as the default, not input-dependent lambdas.
 - For a recorded scenario requirement, such as an effectful pause, use a lambda.
 - Keep dependency policy out of substitutes.
@@ -174,7 +175,7 @@ Use each `CV` code as a stable review identifier. Each code covers every obligat
 - Use at most one suite-local Refs for call records, not stub responses.
 - Remove Refs when no scenario asserts observations.
 - Give responses, failures and clocks as builder inputs.
-- Create substitutes in builders. Return only the component from a builder.
+- Create substitutes in the builder. Return only the module under test.
 - Keep fixed response defaults in test code only.
 
 #### CV-52: Scenario setup and table data
@@ -182,21 +183,22 @@ Use each `CV` code as a stable review identifier. Each code covers every obligat
 - Keep named argument roles in captured call observations.
 - Give each control flag's state in its scenario.
 - Use named local values for test setup.
-- Use named generators for effectful controls.
+- Bind each effectful setup allocation to a local name instead of unpacking positional setup tuples in a combinator.
 - Give dependencies/responses directly to builders.
 - Keep component, controls, inputs and expected results out of setup tuples.
 - Use named table fields for one behavior.
 - A key/value pair can express one association. Use named fields for larger tuples.
 - Named-tuple annotations do not label positional call values.
 - Keep resource controls and fixture data with different responsibilities out of the row.
-- Use suite order: shared scenario data, scenarios, Refs and builders.
+- Start the suite with scenarios. Put each scenario's inputs, substitute responses and expected outcomes in the scenario. Keep shared data next to the cases that use it, and put `Refs` and `buildX` after the scenarios.
 - Interpolate the actual domain variant in test names.
-- Use the examined setup precedent.
+- See [named setup controls](references/examples.md#named-setup-controls).
 
 #### CV-53: Fixture and resource ownership
 
 - Keep cross-suite fixture-holder objects out.
 - Use TestImplicits/Mocks only for nontrivial multi-suite construction with a shared invariant, not constructor aliases.
+- Keep scenario data and substitute behavior out of shared mock objects.
 - Keep integration resources directly in suites, not callback setup frameworks.
 - Use the selected profile for runtime composition and [guardrails](principles.md#guardrails) for coverage decisions.
 

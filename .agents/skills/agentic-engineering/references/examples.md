@@ -150,12 +150,13 @@ A controlled pause or repeated-call scenario can make an effectful substitute ne
 
 ### Named setup controls
 
-`(buildOwner(), Deferred[IO, Unit], expected).tupled` mixes construction, synchronization and assertion data. Its reader must examine machinery for the tuple's meaning.
+`(Deferred[IO, Unit], Deferred[IO, Unit]).flatMapN: (entered, release) =>` makes the reader match each allocation to its role by position.
 
 Named local allocations make these roles visible:
 
 ```scala
 val expectedResult = ImportResult.Completed(original)
+
 for
   dispatchEntered <- Deferred[IO, Unit]
   releaseDispatch <- Deferred[IO, Unit]
@@ -164,7 +165,7 @@ for
 yield assertEquals(actualResult, expectedResult)
 ```
 
-`Map[ReadResult, ImportProblem]` gives one association. It is not a reason for `(owner, input, release, expected)` or a fixture record with unrelated values.
+`Map[ReadResult, ImportProblem]` gives one association. In contrast, `(owner, input, release, expected)` bundles construction, scenario data and synchronization.
 
 For checked values versus underlying expected catalogs, use [refinement conventions](../conventions.md#codecs-and-refinements).
 
