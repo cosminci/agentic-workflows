@@ -75,6 +75,7 @@
 - Complete [design-signal analysis](principles.md#guardrails) before edits.
 - For new behavior, add its tests as one group before production changes.
 - Make sure that the tests reject the intended missing behavior.
+- For the most consequential changed guarantee, name one plausible incorrect implementation. Verify that the owning test fails on the expected outcome with that implementation and passes with the correct one. Record both results in the test mapping. Use the existing test if it already distinguishes the two.
 - Complete a related code-and-test change before targeted validation.
 - Use a previous check only for a specified compiler or type uncertainty.
 - Use [test ownership and proof boundaries](principles.md#tests) for changed behavior.

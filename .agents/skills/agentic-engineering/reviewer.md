@@ -69,7 +69,9 @@ Any open finding fails the review, including architecture, convention and design
 - Start a new reviewer that can receive messages. Save its ID and report path.
 - Run the reviewer on Claude Opus, or on another model family when Claude implemented the change. Record both model IDs in the report.
 - Give scope, baseline/candidate, maintainer intent, decisions, constraints, sources, open questions and report path.
-- Give source before implementer conclusions. Keep disputed questions open without a predetermined verdict.
+- Give one concrete question about the most consequential changed risk. Keep disputed questions open without a predetermined verdict.
+- Have the reviewer derive the expected behavior from the approved requirements and affected call sites before sharing the implementer's reasoning.
+- Record what the review found or resolved beyond existing checks, or record that it added no new evidence.
 - Require the reviewer to examine rules independently, including precedent applicability and affected document owners.
 - Record a review status for each candidate file.
 - For each finding, give its rule, source location, effect and necessary correction.
