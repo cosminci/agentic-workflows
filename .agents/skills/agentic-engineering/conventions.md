@@ -28,9 +28,8 @@ Use only exceptions specified by the rule owner or approved through [execution](
 
 #### CV-03: Scenario and outcome clarity
 
-- Assert the owner's full observable result and effects. Assert call order only when the contract specifies it.
-- Put the necessary inputs, substitute responses, action and expected outcomes in the scenario. Share wiring, not decisions that explain the outcome.
-- Keep setup deterministic. Keep data shared by a group of cases beside those cases.
+- Assert full observable outcomes in tests.
+- Keep test setup deterministic. Share wiring, not the inputs and stub responses that explain the outcome.
 - Separate Arrange, Act and Assert with blank lines outside `for` comprehensions.
 - In tests that use `for`, put pure setup before the comprehension, bind effectful setup and the action without gaps, and put assertions in `yield`.
 - Order scenarios from the module's core guarantees to secondary behavior and edge cases. Keep table rows in semantic order.
@@ -169,9 +168,9 @@ Use each `CV` code as a stable review identifier. Each code covers every obligat
 #### CV-51: Builders and substitutes
 
 - Use one suite-local `buildX` when the module needs a builder. Give it scenario-variable responses.
-- Examine what the scenario needs from each call to the substitute. Pass fixed results and input-independent effects directly, including reads, failures and waits.
-- If the scenario needs different responses for different arguments, select from explicit scenario responses. Keep dependency policy out of substitutes.
-- If the argument is part of the proof, record it separately from the response. Assert the argument against an expected value from the scenario.
+- Pass fixed values and effects directly, even if they fail or wait.
+- Use a callback only when the argument changes the answer or the test needs to record it.
+- Keep dependency policy out of substitutes.
 - Put observation Refs first in builder arguments.
 - Use at most one suite-local Refs for call records, not stub responses.
 - Remove Refs when no scenario asserts observations.
@@ -191,7 +190,7 @@ Use each `CV` code as a stable review identifier. Each code covers every obligat
 - A key/value pair can express one association. Use named fields for larger tuples.
 - Named-tuple annotations do not label positional call values.
 - Keep resource controls and fixture data with different responsibilities out of the row.
-- Start the suite with scenarios. Apply [scenario locality](#cv-03-scenario-and-outcome-clarity) and put `Refs` and `buildX` after the scenarios.
+- Start the suite with scenarios. Put each scenario's inputs, substitute responses and expected outcomes in the scenario. Keep shared data next to the cases that use it, and put `Refs` and `buildX` after the scenarios.
 - Interpolate the actual domain variant in test names.
 - See [named setup controls](references/examples.md#named-setup-controls).
 
