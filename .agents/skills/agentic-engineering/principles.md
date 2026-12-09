@@ -177,6 +177,7 @@ Use these refinements with the [engineering foundations](foundations.md), which 
 - Add missing guarantees to scenarios and assertions, not execution-only cases.
 - Before more fixture machinery, examine tests that are not easy with the maintainer.
 - Examine responsibilities, API depth and dependency isolation, not assertion layout alone.
+- If a stub must echo the request, check the API first. If the caller already owns that data, return only what the operation computes.
 
 ## Presentation
 

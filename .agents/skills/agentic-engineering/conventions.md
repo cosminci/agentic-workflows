@@ -29,7 +29,7 @@ Use only exceptions specified by the rule owner or approved through [execution](
 #### CV-03: Scenario and outcome clarity
 
 - Assert full observable outcomes in tests.
-- Keep test setup deterministic and local to its scenario.
+- Keep test setup deterministic. Share wiring, not the inputs and stub responses that explain the outcome.
 - Separate Arrange, Act and Assert with blank lines outside `for` comprehensions.
 - In tests that use `for`, put pure setup before the comprehension, bind effectful setup and the action without gaps, and put assertions in `yield`.
 - Order scenarios from the module's core guarantees to secondary behavior and edge cases. Keep table rows in semantic order.
@@ -168,8 +168,8 @@ Use each `CV` code as a stable review identifier. Each code covers every obligat
 #### CV-51: Builders and substitutes
 
 - Use one suite-local `buildX` when the module needs a builder. Give it scenario-variable responses.
-- Use fixed response values as the default, not input-dependent lambdas.
-- For a recorded scenario requirement, such as an effectful pause, use a lambda.
+- Pass fixed values and effects directly, even if they fail or wait.
+- Use a callback only when the argument changes the answer or the test needs to record it.
 - Keep dependency policy out of substitutes.
 - Put observation Refs first in builder arguments.
 - Use at most one suite-local Refs for call records, not stub responses.
