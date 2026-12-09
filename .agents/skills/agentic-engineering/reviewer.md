@@ -52,6 +52,7 @@ The command checks the selected reviewer's approval and its commit, not the qual
 - Examine all eight foundations, even when no automation enforces a rule.
 - Use [design-signal analysis](principles.md#guardrails) for suspected defects and evidence-backed kept signals. Complete the analysis even when no defect is found.
 - Record every acceptance criterion and edge case with a named scenario and test evidence at its enforcing boundary.
+- For a test refactor, record the final assertion for each affected baseline guarantee. Name the incorrect behavior that each assertion detects.
 - When a spec is warranted, examine `proposal.md` through the spec evidence rows, including design evolution and supporting decisions.
 - Examine source, diagrams and tables together for contradictory facts or duplicated ownership.
 - Examine writing through its own source and dictionary, not wrapping results alone.

@@ -142,11 +142,11 @@ For call/effect assertions, add Refs: `buildX(refs, response = scenarioResponse)
 
 The builder returns only the component. Each scenario contains its local facts and full expected outcome.
 
-`buildX(find = id => arrangedAlbums.get(id))` can recreate repository behavior.
+`buildX(find = id => arrangedAlbums.get(id))` recreates a lookup if the scenario only needs one response.
 
-Use `buildX(findResult = arrangedResult)`. Record the requested ID in Refs.
+Pass the arranged result, or a read of the arranged result, directly. If the requested ID matters, record it separately and compare it with the expected ID.
 
-A controlled pause or repeated-call scenario can make an effectful substitute necessary.
+When two IDs must receive different answers, select between explicit scenario responses. A pause controlled by the scenario can be a fixed effect.
 
 ### Named setup controls
 
@@ -250,6 +250,10 @@ Use [the review procedure](../reviewer.md#reported-misses) to run these candidat
 | Nested comprehensions mix acquisition, business selection and external encoding | Discuss | Examine ownership and conceptual depth. Less indentation does not correct a mixed-responsibility defect. |
 | Fixed mock responses use lambdas that rebuild dependency results from recorded input | Block | Test design: response selection and observation are mixed. The caller's suite includes dependency behavior. |
 | Fixed mock values use Refs only for requested input/effects | Pass | Dependency responses and explicit observations stay independent. |
+| A generation substitute must return the caller's item ID with generated content | Discuss | Trace the production contract. If the generator does not select or validate the association, the caller owns it. |
+| One fixed generation result serves two items. Each request has a separate assertion for the published ID. | Pass | Each assertion detects an incorrect association without help from the substitute. |
+| A shorter recovery suite keeps coverage but drops the assertion that a failed write leaves the previous result intact | Block | The refactor loses the last-good-state proof even though the failure path still runs. |
+| A recovery case gives named input, fixed collaborator responses, the recovery action, and the retained result together | Pass | The reader can see the guarantee and its evidence without reading substitute wiring. |
 | An effectful substitute waits on a scenario release control and returns a fixed value | Pass | The scenario shows the owner's cancellation/order guarantee without dependency policy. |
 | A new suite has a domain type or result enum as its owner | Block | Types have no behavior suite. Usecase/port traits have behavior proof. |
 | One usecase trait has two suites divided by feature history | Block | Contract proof is fragmented. Merge scenarios into the trait's single suite. |

@@ -175,8 +175,9 @@ Use these refinements with the [engineering foundations](foundations.md), which 
 - Use frontend suites for behavior and accessibility under [frontend conventions](conventions.md#solidjs--typescript).
 - Coverage shows execution, not behavior.
 - Add missing guarantees to scenarios and assertions, not execution-only cases.
-- Before more fixture machinery, examine tests that are not easy with the maintainer.
-- Examine responsibilities, API depth and dependency isolation, not assertion layout alone.
+- If a focused test needs complex setup or a substitute that reproduces production logic, examine the design with the maintainer. Check API depth, dependency isolation and responsibility boundaries before more fixture machinery.
+- Examine the inputs, results and responsibilities of each operation. If a substitute must return request data, check whether the operation can return only the data it computes.
+- If the caller already owns the other data, let it assemble the outcome. Repair the demonstrated defect with its callers within approved scope.
 
 ## Presentation
 
