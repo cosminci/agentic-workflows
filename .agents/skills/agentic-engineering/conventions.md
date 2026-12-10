@@ -18,6 +18,12 @@ Use only exceptions specified by the rule owner or approved through [execution](
 - Compare the name at the call site with the implementation or contract. Distinguish construction, encoding, reading, and effects; a word that can be a verb is not sufficient.
 - Use a fact name for a value or a property accessor that exposes an existing fact. Preserve names required by an external interface.
 - Give values names for domain facts, not their construction helpers.
+- Name a value, parameter or field for what it holds or does in its scope. The type gives its kind; do not repeat it. Use `originals: PhotoStorage[F]`, not `photoStorage: PhotoStorage[F]`.
+- If the contents add no information, use the role noun of the type: `generator: PhotoThumbnailGenerator[F]`.
+- If two names in a scope collide, separate them by contents first, such as `originals` and `thumbnails`. Add the smallest qualifier only if they still collide.
+- Do not repeat the receiver in a method name: `thumbnails.store`, not `thumbnails.storeThumbnail`. Name the object when a bare verb is ambiguous: `retirePhotos`, `runAuthorized`.
+- Keep one name for one dependency in its factory, implementation, composition root and callers. Do not give a local the name of a dependency in scope.
+- If you are not sure, use the more specific name. If it makes the layout worse, extract named values; do not shorten the name.
 
 #### CV-02: Shared call and source readability
 
@@ -99,6 +105,8 @@ Use each `CV` code as a stable review identifier. Each code covers every obligat
 
 - Use a caller-defined trait, companion `make`, private final class `Live<CompanionObjectName>` and companion-owned results for business modules.
 - For `UserRepository`, use implementation name `LiveUserRepository`.
+- Name a business module with an agent or role noun, such as `PhotoWriteReconciler`, `ChapterPhotoImporter` or `EditingGuard`. Do not use an activity noun, such as `PhotoWriteRecovery`, `ChapterPhotoImport` or `EditingAccess`. Name a read-only contract `*Reader`.
+- When you rename a module, rename its companion, `Live` class, file, suite, builders and test values.
 - Keep module machinery out of domain types.
 - Keep business decisions in usecase implementations. In business modules, use Scala objects for definitions such as codecs and result types, and for factories without business policy.
 - If an object makes a business decision, trace its callers and find the usecase that owns the decision. A direct call to the object gives the caller no dependency to substitute in a test.
@@ -114,6 +122,7 @@ Use each `CV` code as a stable review identifier. Each code covers every obligat
 - When applicable, obey project contracts that increase these obligations.
 - Exclude generic capability and library conversion APIs from this result-enum rule.
 - Use `Failure` for companion failure enums.
+- Name results and success cases for their operation: `reconcile` returns `ReconcileResult.Reconciled`.
 - Use top-level types for shared domain/config values, not orphan operation results.
 
 ### Sequencing
