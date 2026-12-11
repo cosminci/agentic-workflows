@@ -102,13 +102,13 @@ Examine all eight rules against the changed work and its consumers. Record findi
 
 Language and task type change applicability, not authority.
 
-Every quality gate, guardrail and linter is a diagnostic aid. Most detect symptoms, not their design causes.
+Use convention violations, code smells and failed quality gates as signals of possible defects. This includes all project build guardrails.
 
-For each reported symptom, find its cause before repair selection.
+For each signal, find its cause before you select a repair.
 
 Examine responsibility boundaries, contracts, dependencies and valid states. Correct the cause at its owner and dependent callers.
 
-A format change, wrapper, suppression or smaller test suite does not correct a design defect.
+A passing check or a better metric is not a repair if the cause remains. A format change, wrapper, suppression or smaller test suite does not correct a design defect.
 
 If the evidence shows no design defect, record that evidence. Keep mandatory gates and scoped approval rules.
 
