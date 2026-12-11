@@ -43,19 +43,27 @@ The command checks the selected reviewer's approval and its commit, not the qual
 
 ## Examination and closure
 
+### Source and verdicts
+
 - Examine source against each applicable rule, including every convention in the applicable sections. Record the examined scope and the scope reason for any exclusion.
 - Record the observed source condition before the compliance verdict and design analysis. Give violations their source locations, even when the design appears cohesive.
 - Use [convention authority](conventions.md#authority) for rule conditions and approved exceptions. Keep a violation without approval failed while its design cause or repair remains open.
 - Give each applicable rule a verdict. Group rules only when the evidence answers each rule in the group.
 - Give each gate `pass`, `fail`, `blocked` or `not applicable`.
 - Keep unread source, missing access/checks and unanswered design concerns open, not passed or inapplicable.
+
+### Design, tests and docs
+
 - Examine all eight foundations, even when no automation enforces a rule.
 - Use [design-signal analysis](principles.md#guardrails) for suspected defects and evidence-backed kept signals. Complete the analysis even when no defect is found.
 - Record every acceptance criterion and edge case with a named scenario and test evidence at its enforcing boundary.
 - For each guarantee affected by a test refactor, name the assertion that still proves it and the bug it catches.
 - When a spec is warranted, examine `proposal.md` through the spec evidence rows, including design evolution and supporting decisions.
-- Examine source, diagrams and tables together for contradictory facts or duplicated ownership.
+- Under [foundation 8](foundations.md#8-code-expresses-intent), compare code, configuration, prose, diagrams and tables for conflicts or duplicate ownership.
 - Examine writing through its own source and dictionary, not wrapping results alone.
+
+### Repairs and closure
+
 - Correct findings before checks for the repair.
 - After a repair or later edit, examine conclusions whose source or dependencies changed.
 - Use execution's check-reuse rules. Do more verification only for a new question or changed evidence.
@@ -66,16 +74,24 @@ Any open finding fails the review, including architecture, convention and design
 
 ## Independent review
 
+### Start the review
+
 - Keep one review phase per PR when independent review is mandatory.
 - Start a new reviewer that can receive messages. Save its ID and report path.
 - Run the reviewer on Claude Opus, or on another model family when Claude implemented the change. Record both model IDs in the report.
 - Give scope, baseline/candidate, maintainer intent, decisions, constraints, sources, open questions and report path.
 - Give one concrete question about the most consequential changed risk. Keep disputed questions open without a predetermined verdict.
+
+### Collect findings
+
 - Have the reviewer derive the expected behavior from the approved requirements and affected call sites before sharing the implementer's reasoning.
 - Record what the review found or resolved beyond existing checks, or record that it added no new evidence.
 - Require the reviewer to examine rules independently, including precedent applicability and affected document owners.
 - Record a review status for each candidate file.
 - For each finding, give its rule, source location, effect and necessary correction.
+
+### Resolve findings
+
 - Examine a suggestion's rule, evidence and effect before acceptance.
 - Correct findings or reject them with source evidence.
 - Send repairs and later edits to the same reviewer for focused verification.

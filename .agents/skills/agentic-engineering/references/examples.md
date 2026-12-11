@@ -200,6 +200,8 @@ Use [the review procedure](../reviewer.md#reported-misses) to run these candidat
 
 `Discuss` means the fixture lacks enough evidence for a verdict. Its next step is source examination, not an automatic block or pass.
 
+### Names at the call site
+
 | Candidate | Mandatory verdict | Rule and effect |
 | --- | --- | --- |
 | `request(Method.PUT)` constructs an HTTP request that `app.run(...)` sends | Block | [CV-01](../conventions.md#cv-01-method-and-value-names): the helper name does not distinguish construction from sending. |
@@ -209,11 +211,21 @@ Use [the review procedure](../reviewer.md#reported-misses) to run these candidat
 | `selection` serializes a selection payload to JSON | Block | [CV-01](../conventions.md#cv-01-method-and-value-names): `encodeSelection` names the operation and follows `encodeGrant`. |
 | `recordCalls` appends calls to a log | Pass | [CV-01](../conventions.md#cv-01-method-and-value-names): the method records new calls. |
 | `recordCalls` reads calls from a log | Block | [CV-01](../conventions.md#cv-01-method-and-value-names): `readRecordedCalls` distinguishes a read from a write. |
+
+### Knowledge and policy owners
+
+| Candidate | Mandatory verdict | Rule and effect |
+| --- | --- | --- |
 | A new endpoint rereads/normalizes data from a prepared result | Block | Continuity: two acquisition/normalization owners can disagree. |
 | Two consumers project necessary facts from one sufficient prepared snapshot | Pass | Shared knowledge keeps one authority. A new caller is not sufficient for a layer. |
 | One client contains independently variable book-search and exact-lookup rules | Block | Independent policies change together without necessity. |
 | Thin book-search/exact-lookup wrappers delegate those policies to that client | Block | Wrappers do not change ownership. The same coupling stays. |
 | Different ports contain independently variable external search and exact lookup | Pass | Different responsibilities and failure contracts stay local. |
+
+### Usecase, adapter and storage boundaries
+
+| Candidate | Mandatory verdict | Rule and effect |
+| --- | --- | --- |
 | A usecase calls a private object to select a business fallback | Block | [CV-20](../conventions.md#cv-20-business-module-boundary): the object makes a business decision and the caller cannot substitute it. |
 | The usecase selects its fallback in a private method on its implementation | Pass | [CV-20](../conventions.md#cv-20-business-module-boundary): the decision stays with its owner and the test verifies the usecase outcome. |
 | A new injected trait wraps the same fallback with no separate responsibility | Block | [CV-20](../conventions.md#cv-20-business-module-boundary): the trait adds a dependency without an independent responsibility. |
@@ -222,15 +234,30 @@ Use [the review procedure](../reviewer.md#reported-misses) to run these candidat
 | An adapter makes multiple external calls for one port | Pass | Fetch/decode/snapshot assembly stays at the supplying boundary. |
 | A database adapter selects the user's eligible chapter or business fallback before a write | Block | Usecase ownership: storage mechanics select business policy. |
 | A database adapter validates stored representation and atomically writes the supplied decision | Pass | Representation integrity and persistence stay at the boundary. Selection stays in the usecase. |
+
+### API shape and composition
+
+| Candidate | Mandatory verdict | Rule and effect |
+| --- | --- | --- |
 | Unrelated flows use mode flags or optional aggregate fields | Block | Cohesion/valid states: the model conceals dependencies and invalid combinations. |
 | A per-item operation receives unnecessary batch/scope | Block | Caller-shaped API: no consumed fact or decision makes global work necessary. |
 | A single operation uses an Either wrap and immediate unwrap | Block in direct style | There is no dependent composition. The public ADT gives the outcome. |
 | Dependent direct-style steps use Either with lazy adjacent compensation | Pass | Sequencing is linear with explicit primary and compensation failures. |
+
+### Expression layout and setup
+
+| Candidate | Mandatory verdict | Rule and effect |
+| --- | --- | --- |
 | A formatter accepts a nested expected result and assertion across a screen | Discuss | Examine construction for a different responsibility or unclear operands in the full outcome. |
 | `AcceptedIntent(candidate, ImportReadyMetadata(metadata.refineUnsafe[Valid]), None, None, measurements, None)` | Block | Named arguments and bulky operands: absent fields are ambiguous and one nested value needlessly expands the constructor. |
 | Named `readyMetadata` and named absent fields in a compact `AcceptedIntent` call | Pass | The full refined metadata and intent are clear. Each absent field has a role. |
 | Setup returns `(owner, input, release, expected)` or unlabeled multi-field rows | Block | Semantic setup: a reader must read machinery and assertions for fixture roles. |
 | Named local inputs/expectations, named controls and a builder that returns only the owner | Pass | Setup roles are clear in the scenario, without a fixture bundle. |
+
+### Design signals
+
+| Candidate | Mandatory verdict | Rule and effect |
+| --- | --- | --- |
 | A large cohesive unit has same-level statements and a recorded reason | Pass | The reviewer examines approximate size without an automatic exception. |
 | A trait gives primitive operations and a workflow that calls them | Block | API cohesion: orchestration and its building blocks are not sibling operations. |
 | A cohesive trait gives complementary same-level operations to an injected caller | Pass | Composition keeps a small vocabulary without artificial layers or one-method traits. |
@@ -248,12 +275,22 @@ Use [the review procedure](../reviewer.md#reported-misses) to run these candidat
 | Mixed generators and pure bindings have a demonstrated same-level reason but no scoped approval | Block | The design reason does not approve the sequencing exception. |
 | Mixed generators and pure bindings have a demonstrated same-level reason and scoped maintainer approval | Pass | The approved exception keeps necessary data preparation without a new service or effect-lifted pure helper. |
 | Nested comprehensions mix acquisition, business selection and external encoding | Discuss | Examine ownership and conceptual depth. Less indentation does not correct a mixed-responsibility defect. |
+
+### Test substitutes and suite owners
+
+| Candidate | Mandatory verdict | Rule and effect |
+| --- | --- | --- |
 | Fixed mock responses use lambdas that rebuild dependency results from recorded input | Block | Test design: response selection and observation are mixed. The caller's suite includes dependency behavior. |
 | Fixed mock values use Refs only for requested input/effects | Pass | Dependency responses and explicit observations stay independent. |
 | An effectful substitute waits on a scenario release control and returns a fixed value | Pass | The scenario shows the owner's cancellation/order guarantee without dependency policy. |
 | A new suite has a domain type or result enum as its owner | Block | Types have no behavior suite. Usecase/port traits have behavior proof. |
 | One usecase trait has two suites divided by feature history | Block | Contract proof is fragmented. Merge scenarios into the trait's single suite. |
 | One owning trait suite includes all its acceptance behaviors | Pass | A reader gets one coherent contract with substituted collaborators. |
+
+### Operations, tooling and state
+
+| Candidate | Mandatory verdict | Rule and effect |
+| --- | --- | --- |
 | A home-NAS deployment adds coordination without a supported requirement | Block | The operating cost has no necessary guarantee. |
 | Manual JSON/refinement plumbing duplicates available library integration | Block | Redundant mechanics add maintenance and error-handling paths. |
 | An index has no access pattern or plan, and redundant stored state stays | Discuss | Examine schema ownership and query cost. Index count does not show optimal design. |
@@ -262,6 +299,11 @@ Use [the review procedure](../reviewer.md#reported-misses) to run these candidat
 | A repair removes duplicate state at its owner with tests for caller invariants | Pass | The repair removes the cause without a new guard around it. |
 | Usecases and adapters log the same business outcome | Discuss | Examine effect ownership and fragmented orchestration. A log-format change is not the design repair. |
 | A usecase logs its business result with different owners for transport and startup diagnostics | Pass | Effect categories have owners at the necessary abstraction levels. |
+
+### Doc Sync and design
+
+| Candidate | Mandatory verdict | Rule and effect |
+| --- | --- | --- |
 | Source-accurate acceptance checklist recast as design prose | Block | Living-doc altitude: feature walkthroughs are not strategic system context. |
 | A lifecycle or recovery change uses `Doc Sync: None` without examination of affected docs | Block | A missing edit can keep incorrect strategic knowledge outside the candidate-file manifest. |
 | `Doc Sync: None` gives examined owners and evidence of correct strategic statements | Pass | Source-backed no-change decisions prevent stale docs and unnecessary feature prose. |
@@ -269,12 +311,22 @@ Use [the review procedure](../reviewer.md#reported-misses) to run these candidat
 | A lifecycle diagram has an invariant for the uncertain effect that prevents cleanup | Pass | The invariant answers a safety question that the arrows do not answer. |
 | Individual test scenarios/fixtures become testing strategy | Block | Testing contains risks and proof boundaries, not a scenario catalog. |
 | Testing strategy contains links to each suite and summaries of its cases | Block | Suite links give no missing strategic knowledge. The inventory can diverge from code. |
+
+### Protocol and configuration sources
+
+| Candidate | Mandatory verdict | Rule and effect |
+| --- | --- | --- |
 | A contracts table gives Scala adapters or traits, not methods, paths or stream exchanges | Block | Consumers cannot find the supported protocol. Implementation discovery adds no strategic value. |
 | OpenAPI contains HTTP paths, payloads, JSON/SSE selection, framing and reconnect/read guarantees. Provided-boundary docs give its link | Pass | Clients and proxies get one wire contract without a second inventory. |
 | HTTP paths and payloads exist only in prose because OpenAPI is missing | Block | Write the standard contract. A prose table is not its replacement. |
 | A contract adds WebSocket transport for notifications, but the service emits SSE | Block | Consumers get a protocol that the application does not give. |
 | A consumed-protocol table gives correct endpoints, exchanged data and handoff | Pass | The consumer gets the necessary integration facts. |
 | Copied schema/catalog/configuration inventories become context | Block | Authoritative definitions get a stale duplicate owner. |
+
+### Useful project knowledge
+
+| Candidate | Mandatory verdict | Rule and effect |
+| --- | --- | --- |
 | A system-level lifecycle/sequence diagram includes essential consistency guarantees | Pass | Design gives long-term relationships and decisions. |
 | A risk-to-boundary strategy gives the limits of component proof | Pass | Testing gives the confidence model without copied scenarios. |
 | Source evidence gives supported startup/recovery and monitoring gaps | Pass | Operations gives available capability and safe intervention. |

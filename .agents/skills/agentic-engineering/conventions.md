@@ -14,14 +14,22 @@ Use only exceptions specified by the rule owner or approved through [execution](
 
 #### CV-01: Method and value names
 
+##### Operations and facts
+
 - For project-owned methods, including public APIs and private test helpers, name the operation or predicate that the caller gets.
 - Compare the name at the call site with the implementation or contract. Distinguish construction, encoding, reading, and effects; a word that can be a verb is not sufficient.
 - Use a fact name for a value or a property accessor that exposes an existing fact. Preserve names required by an external interface.
 - Give values names for domain facts, not their construction helpers.
+
+##### Roles and qualifiers
+
 - Name a value, parameter or field for what it holds or does in its scope. The type gives its kind; do not repeat it. Use `originals: PhotoStorage[F]`, not `photoStorage: PhotoStorage[F]`.
 - If the contents add no information, use the role noun of the type: `generator: PhotoThumbnailGenerator[F]`.
 - If two names in a scope collide, separate them by contents first, such as `originals` and `thumbnails`. Add the smallest qualifier only if they still collide.
 - Do not repeat the receiver in a method name: `thumbnails.store`, not `thumbnails.storeThumbnail`. Name the object when a bare verb is ambiguous: `retirePhotos`, `runAuthorized`.
+
+##### Read the name at the call site
+
 - Keep one name for one dependency in its factory, implementation, composition root and callers. Do not give a local the name of a dependency in scope.
 - Read each API declaration and use aloud, as a caller would. Names for traits/contracts, operations, arguments, fields and values should form natural English together. Apply this to public and private APIs, not only local bindings.
 - Name a value for what it is, not for one case it may hold: `result <- reconciler.reconcile(intent)`, not `reconciled <- reconciler.reconcile(intent)`.
@@ -220,9 +228,16 @@ Use each `CV` code as a stable review identifier. Each code covers every obligat
 
 ## SolidJS / TypeScript
 
+### Calls and imports
+
 - When positional types do not show argument roles, use named values or available options fields.
 - Assignment expressions are not parameter labels.
 - More options bags do not correct responsibilities that are not clear.
+- Obey the selected profile's import convention.
+- Keep framework-mandatory compiler/reactivity bindings.
+
+### Presentation and wording
+
 - Use the project's style, dialog and feedback precedents.
 - Make domain content easier to see than the editing controls.
 - Keep presentation values and responsive treatment in source styles.
@@ -231,16 +246,17 @@ Use each `CV` code as a stable review identifier. Each code covers every obligat
 - Give actions names for their effects.
 - Display the saved names, not names rebuilt from IDs.
 - Make toolbar icons agree with the project's visual language.
+
+### Controls and navigation
+
 - Keep related actions visibly grouped.
 - Give icons hover text and equivalent accessible names.
 - Put keyboard shortcuts with their interaction.
 - Keep text-entry and native-control behavior.
 - Keep navigation, editing and viewing in different modes.
-- Obey the selected profile's import convention.
-- Keep framework-mandatory compiler/reactivity bindings.
-- Use plain-logic tests for frontend validation/derivation/formatting.
-- Export that logic as plain functions and use direct branch-table tests.
-- Use component tests for rendering and wiring without duplicate branch tables.
+
+### State and input
+
 - Use accessors/createMemo for derived state.
 - Use Show for conditional rendering.
 - Use For for keyed identity and Index for positional or primitive rows.
@@ -248,6 +264,12 @@ Use each `CV` code as a stable review identifier. Each code covers every obligat
 - Connect those explanations with `aria-describedby`.
 - Make UI invariants agree with backend contracts and fail-closed behavior.
 - Reject invalid input without silent repair.
+
+### Tests and coverage
+
+- Use plain-logic tests for frontend validation/derivation/formatting.
+- Export that logic as plain functions and use direct branch-table tests.
+- Use component tests for rendering and wiring without duplicate branch tables.
 - Use accessible roles/names and user-event interfaces in tests, not classes, structure or test IDs.
 - Use mandatory coverage directives only for guarded unreachable branches with evidence.
 - Use user-path tests for reachable branches.
