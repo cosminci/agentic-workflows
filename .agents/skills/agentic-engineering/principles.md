@@ -170,6 +170,7 @@ Use these refinements with the [engineering foundations](foundations.md), which 
 - Cross the external system or representation in adapter tests.
 - Send incoming HTTP requests through HTTP with the application service substituted.
 - For outgoing HTTP tests, send requests to the remote service with isolated state.
+- For service seam tests, use Testcontainers to run temporary service instances. If the service has no Testcontainers support, use a temporary alternative until support is available.
 - A seam crosses HTTP, a database engine, files, a process or configuration representation.
 - An operation that coordinates application ports is a usecase, not an external seam.
 - Use frontend suites for behavior and accessibility under [frontend conventions](conventions.md#solidjs--typescript).
