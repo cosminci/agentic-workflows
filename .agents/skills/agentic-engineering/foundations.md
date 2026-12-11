@@ -85,6 +85,8 @@ Add complexity only for delivered value.
 
 ## 8. Code Expresses Intent
 
+- DRY is about knowledge, not code. Keep each piece of knowledge in one place, including across code and docs.
+- Code says what happens. Docs say why, only when the code does not make it obvious.
 - Give intent through domain-fact names, strong types, clear constructs and cohesive modules.
 - Before a comment, examine the usecase, API, model, responsibility boundary and package structure for a necessary correction.
 - Keep related behavior together.
