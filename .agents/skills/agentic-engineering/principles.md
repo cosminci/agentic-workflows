@@ -169,7 +169,11 @@ Use these refinements with the [engineering foundations](foundations.md), which 
 - Use concurrent real-adapter scenarios for state-dependent port guarantees.
 - Cross the external system or representation in adapter tests.
 - Send incoming HTTP requests through HTTP with the application service substituted.
-- For outgoing HTTP tests, send requests to the remote service with isolated state.
+- Select service seam test setups by fidelity, execution time and repeatability. Keep service state isolated.
+- Use Testcontainers as the first choice for containerized services. A real server such as Jellyfin can run in a container without a dedicated Testcontainers module.
+- Use real services when startup time and test repeatability permit. Run SQLite directly for fast tests against the real engine.
+- Library-provided HTTP test helpers, such as http4s `Client.fromHttpApp`, give lower-fidelity seam integration tests at unit-test speed. Build simulated endpoints from the service's Swagger/OpenAPI contract, also for enterprise services that cannot run locally.
+- When simulated endpoints give little proof of the required behavior, accept the startup cost of the real service.
 - A seam crosses HTTP, a database engine, files, a process or configuration representation.
 - An operation that coordinates application ports is a usecase, not an external seam.
 - Use frontend suites for behavior and accessibility under [frontend conventions](conventions.md#solidjs--typescript).
