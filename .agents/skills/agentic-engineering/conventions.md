@@ -23,6 +23,7 @@ Use only exceptions specified by the rule owner or approved through [execution](
 - If two names in a scope collide, separate them by contents first, such as `originals` and `thumbnails`. Add the smallest qualifier only if they still collide.
 - Do not repeat the receiver in a method name: `thumbnails.store`, not `thumbnails.storeThumbnail`. Name the object when a bare verb is ambiguous: `retirePhotos`, `runAuthorized`.
 - Keep one name for one dependency in its factory, implementation, composition root and callers. Do not give a local the name of a dependency in scope.
+- Read the call and binding aloud; they should sound like plain English. Name a value for what it is, not for one case it may hold: `result <- reconciler.reconcile(intent)`, not `reconciled <- reconciler.reconcile(intent)`.
 - If you are not sure, use the more specific name. If it makes the layout worse, extract named values; do not shorten the name.
 
 #### CV-02: Shared call and source readability
@@ -122,7 +123,7 @@ Use each `CV` code as a stable review identifier. Each code covers every obligat
 - When applicable, obey project contracts that increase these obligations.
 - Exclude generic capability and library conversion APIs from this result-enum rule.
 - Use `Failure` for companion failure enums.
-- Name results and success cases for their operation: `reconcile` returns `ReconcileResult.Reconciled`.
+- Name the result type after its operation and its cases after outcomes: `reconcile` returns a `ReconcileResult`, such as `ReconcileResult.Reconciled`.
 - Use top-level types for shared domain/config values, not orphan operation results.
 
 ### Sequencing
