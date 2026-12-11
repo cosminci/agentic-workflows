@@ -61,15 +61,10 @@ Use these refinements with the [engineering foundations](foundations.md), which 
 
 ## Evolve existing responsibilities
 
-### Trace the contract
-
 - Before API changes, read the full trait, implementations and callers.
 - For domain work, examine baseline concepts, valid states, transitions and usecases through their consumers.
 - Follow trigger, authoritative state, acquisition, transformations, kept result and publication through every consumer.
 - Examine validity, failure and lifetime during all parts of that trace.
-
-### Reuse or change the contract
-
 - First use a sufficient contract. If it is not sufficient, change the contract with its callers.
 - Add a complementary operation only for a different decision or guarantee.
 - A different input shape for the same work is not sufficient.
@@ -78,9 +73,6 @@ Use these refinements with the [engineering foundations](foundations.md), which 
 - Replace overlapping variants with cohesive building blocks and caller composition.
 - Keep more than one API for the same work only for a necessary compatibility contract.
 - Give each kept API a specified consumer with approval.
-
-### Split only for independent decisions
-
 - Divide responsibilities only when their decisions change independently.
 - A new caller alone is not sufficient for a new abstraction.
 - Use [foundation 8](foundations.md#8-code-expresses-intent) for shared caller knowledge.
@@ -89,9 +81,6 @@ Use these refinements with the [engineering foundations](foundations.md), which 
 - Thin wrappers and more remote calls are not sufficient for a layer.
 - For each new method or argument, record the necessary decision or guarantee that its removal loses.
 - Use [test boundaries](#tests) when classifying orchestration versus an external adapter.
-
-### Read from the owner
-
 - Use mutable records as the state owner, not cached projections.
 - Keep identity and necessary evidence in projections.
 - If a read fails or identities do not agree, give a failure result.
@@ -110,8 +99,6 @@ Use these refinements with the [engineering foundations](foundations.md), which 
 
 ## Contracts and effects
 
-### Inputs and lifetimes
-
 - Include only consumed inputs in parameters.
 - Give reasons for batch size and scope separate from entity identity.
 - Accept necessary facts, not a different operation's result envelope.
@@ -122,18 +109,12 @@ Use these refinements with the [engineering foundations](foundations.md), which 
 - Accept only call-variable data in invocation APIs.
 - Composition parses static configuration into the types its consumers use.
 - Group dependencies only for one shared responsibility with source evidence.
-
-### Values, effects and collections
-
 - Return values without effects from pure computation.
 - Use effects only for I/O, resource, concurrency or capability work, even when callers wrap pure results in effects.
 - Use application contracts in adapters, not peer adapters or infrastructure bypasses.
 - Keep typed identity, necessary cardinality and associations in collections.
 - Keep duplicate handling and domain-rule precedence through projections.
 - Use keyed associations, not parallel positional lists.
-
-### Configurable data and writes
-
 - Give configurable business data an authority and a read/update path with an owner.
 - Constants or relocated resource files do not show configurability.
 - Use the caller-owned repository contract for repository-backed business data.
@@ -141,9 +122,6 @@ Use these refinements with the [engineering foundations](foundations.md), which 
 - Validate state-dependent writes against the state at commit time.
 - Keep canonical-encoding semantics for external consumers and stored ordering across kept data.
 - Keep contractual external names in external representations.
-
-### Effect ownership
-
 - Give each effect category one owner at the correct abstraction level.
 - Put business logging in orchestrating usecases and external-failure translation in adapters.
 - Put startup and top-level diagnostics in composition.
@@ -177,8 +155,6 @@ Use these refinements with the [engineering foundations](foundations.md), which 
 
 ## Tests
 
-### Suite ownership
-
 - Give each backend usecase or port trait one owning suite.
 - Get maintainer approval for more suite owners.
 - Use [foundation 2](foundations.md#2-domain-driven-design) for domain-type proof boundaries.
@@ -189,9 +165,6 @@ Use these refinements with the [engineering foundations](foundations.md), which 
 - For a different valid usecase or guarantee, keep the regression in its own case.
 - Put other regression proof in the baseline owning scenario.
 - Use [suite conventions](conventions.md#suites-and-assertions) for builders, substitutes and observations.
-
-### External and concurrent boundaries
-
 - Use the enforcing boundary for concurrency, cancellation and resource tests.
 - Use concurrent real-adapter scenarios for state-dependent port guarantees.
 - Cross the external system or representation in adapter tests.
@@ -200,9 +173,6 @@ Use these refinements with the [engineering foundations](foundations.md), which 
 - A seam crosses HTTP, a database engine, files, a process or configuration representation.
 - An operation that coordinates application ports is a usecase, not an external seam.
 - Use frontend suites for behavior and accessibility under [frontend conventions](conventions.md#solidjs--typescript).
-
-### Coverage and design signals
-
 - Coverage shows execution, not behavior.
 - Add missing guarantees to scenarios and assertions, not execution-only cases.
 - Before more fixture machinery, examine tests that are not easy with the maintainer.

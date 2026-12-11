@@ -1,14 +1,10 @@
 # Scalafix custom rules
 
-## Use the rules
-
-1. Set `scalafixResolvers` to `https://raw.githubusercontent.com/cosminci/agentic-workflows/<artifact-commit>/` with the full artifact commit.
-2. Add `com.cosminci:scalafix-custom-rules_2.13` with a pinned version to `scalafixDependencies`.
-3. Select rules by their short names in the project's Scalafix configuration.
+Consumers resolve `com.cosminci:scalafix-custom-rules_2.13` through `scalafixDependencies`. Set `scalafixResolvers` to the Maven repository at `https://raw.githubusercontent.com/cosminci/agentic-workflows/<artifact-commit>/`. Pin the full artifact commit and version. Select rules in the project's Scalafix configuration.
 
 ## Rule guide
 
-Each rule has its own file in the top-level [`rules` package](src/main/scala/rules).
+Each rule has its own file in the top-level [`rules` package](src/main/scala/rules). Consumers select rules by their existing short names.
 
 In `0.9.0`, direct references to `agentic.*` rule classes must change to `rules.*`. Short rule names, configuration keys, and lint behavior are unchanged.
 
@@ -56,30 +52,10 @@ Register each overload separately. Use the second list when the method checks wh
 
 ## Release and verification
 
-### Verify a candidate
+Bump the minor version for new rules or features. Reserve patch releases for fixes.
 
-1. Publish the candidate to a temporary Maven repository.
-2. Use that repository in the `smoke` build.
-3. Run `Test / scalafix --check` and save its output to `assertions.log`. Scalafix must exit with lint errors.
-4. From `smoke`, run `python3 check_assertion_diagnostics.py assertions.log`.
-5. Set `Test / scalafixConfig` to `assertions.conf`. Repeat steps 3 and 4 with `--registered` on the Python command to check project-specific methods.
+Publish releases with sbt `publish` to a Maven-layout directory, then commit the generated version directory and module metadata to the `scalafix-maven` branch. Do not replace published versions.
 
-For other rule fixtures, set `Test / scalafixConfig` to the corresponding file.
+To verify a candidate, publish it to a temporary Maven repository and use it in the `smoke` build. Run `Test / scalafix --check` and save its output to `assertions.log`. From `smoke`, run `python3 check_assertion_diagnostics.py assertions.log`. Set `Test / scalafixConfig` to `assertions.conf` and repeat with `--registered` to check the project-specific methods. Scalafix must exit with lint errors in both runs.
 
-| Configuration or command | Expected diagnostics |
-| --- | --- |
-| `named-sentinel-arguments.conf` | Twelve existing sentinel diagnostics and ten Boolean diagnostics. `BooleanOwnership.scala` reports the three project calls on lines 7–9, not the library constructor. |
-| `codec.conf` | Nine diagnostics. |
-| `either-cond.conf` | Seven diagnostics. |
-| `simplified-for-yield.conf` | Three diagnostics. |
-| `no-predef-require.conf` | Nine diagnostics. |
-| `option-either-binding-names.conf` | Fifteen diagnostics in `OptionEitherBindingNames.scala`. |
-| `Test / scalafix NoDefaultParameters --check` | Two diagnostics. |
-
-### Release
-
-Keep published versions unchanged.
-
-1. For new rules or features, increase the minor version. Use patch releases only for fixes.
-2. Publish with sbt `publish` to a Maven-layout directory.
-3. Commit the generated version directory and module metadata to the `scalafix-maven` branch.
+For other rule fixtures, set `Test / scalafixConfig` to the corresponding file. With `named-sentinel-arguments.conf`, expect twelve existing sentinel diagnostics and ten Boolean diagnostics. `BooleanOwnership.scala` must report the three project calls on lines 7–9 and leave the library constructor alone. Expect nine diagnostics with `codec.conf`, seven with `either-cond.conf`, three with `simplified-for-yield.conf` and nine with `no-predef-require.conf`. With `option-either-binding-names.conf`, expect fifteen diagnostics in `OptionEitherBindingNames.scala`. Expect two diagnostics with `Test / scalafix NoDefaultParameters --check`.

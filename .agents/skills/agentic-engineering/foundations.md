@@ -85,27 +85,14 @@ Add complexity only for delivered value.
 
 ## 8. Code Expresses Intent
 
-**DRY ("Don't Repeat Yourself") applies to knowledge, not code similarity.**
-
-### Knowledge ownership
-
-- Give each fact, rule and decision one source of truth across code, configuration and documentation.
-- Use the source instead of a second definition. A generated artifact has no definition apart from its source.
-- Contracts define guarantees. Code implements behavior.
-- Examples illustrate rules. Tests and reviews give evidence, not a second definition.
-- In tests, get the expected result from the contract, not the code under test.
-
-### Behavior
-
+- DRY is about knowledge, not code. Keep each piece of knowledge in one place, including across code and docs.
+- Code says what happens. Docs say why, only when the code does not make it obvious.
 - Give intent through domain-fact names, strong types, clear constructs and cohesive modules.
 - Before a comment, examine the usecase, API, model, responsibility boundary and package structure for a necessary correction.
 - Keep related behavior together.
-- If callers must agree, give their rule one owner. Similar code alone does not show that callers must agree.
-
-### Prose
-
-- Keep prose for necessary information that code and other sources cannot give.
-- Give concise reasons for behavior and decisions in the owning docs. Omit reasons that are clear from the source.
+- When different caller behavior is a bug, use the same knowledge owner.
+- Almost the same code is not sufficient for that decision.
+- Keep decision reasons concise in the owning docs.
 - Use comments only for constraints that code cannot express. Keep all project comment obligations.
 
 ## Enforcement

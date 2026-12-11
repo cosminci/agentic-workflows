@@ -2,7 +2,7 @@
 
 ## Strategic purpose
 
-Use living docs for decisions about how to change or operate the application safely. Apply [foundation 8](foundations.md#8-code-expresses-intent) before you add a fact.
+Living docs give project knowledge that code search cannot give. This knowledge lets a reader change or operate the application safely.
 
 | Document | Information |
 | --- | --- |
@@ -25,9 +25,7 @@ Find its owning section and read it with the factual source. Examine other owner
 
 Keep admission evidence, examined owners and no-change findings only in work state.
 
-For `None`, record why the relevant strategic facts remain correct.
-
-For an edit, record these answers:
+For `None`, record why the relevant strategic facts remain correct. For an edit, record these answers:
 
 | Question | Required answer |
 | --- | --- |
@@ -35,42 +33,29 @@ For an edit, record these answers:
 | Which reader decision changes? | A decision about design, integration, testing or operation |
 | Why does it belong here? | The effect of missing knowledge and the information that code search or a different authority cannot give |
 | What is the evidence? | Delivered behavior, a decision with approval or an applicable operating constraint |
-| Where does it belong? | The owning section and any incorrect or duplicate text to remove |
-
-### Decide whether to edit
+| Where does it belong? | One owning section and the incorrect or duplicate text for removal |
 
 - Use `None` as the Doc Sync default. Feature delivery alone is not sufficient for admission.
 - For a proposal, use the confirmed design as evidence. At archive, use delivered behavior.
 - Each admitted fact authorizes an edit only at its owning section. Leave other living docs unchanged unless they contain a dependent incorrect statement.
 - Before a draft, read the admitted fact's owner and its factual sources.
-- Add a specialist doc only for necessary knowledge without an owner. Put its link at the reader's decision point.
-
-### Write the edit
-
 - For responsibility, lifecycle or deployment changes, draw the relevant diagrams first. Use an applicable diagram-first precedent.
 - Add prose only for facts those diagrams do not express.
 - Give project facts with the actor, condition and result. Reject general aspirations without an applicable project decision.
 - Keep feature criteria in proposals and test-case inventories in work state.
-- Keep safe procedures, recovery constraints and necessary contract interpretation. Strategic scope does not decrease safety obligations.
-
-### Link to sources
-
 - Keep implementation discovery in code search. Class catalogs and links to implementation symbols have no place in living docs.
-- Where readers need a fact, link to its source, such as a diagram, protocol definition, schema, configuration or runbook.
+- Give each fact one owning location across docs, diagrams and tables. Link to that definition at other reader decision points.
+- For necessary detail, give a link to the owning protocol definition, schema, configuration or runbook.
+- Keep safe procedures, recovery constraints and necessary contract interpretation. Strategic scope does not decrease safety obligations.
+- Add a specialist doc only for necessary knowledge without an owner. Put its link at the reader's decision point.
 
 ## Contracts are protocols
 
 - Show each provided and consumed boundary as a contract between peers. Include the correct protocol, such as HTTP/REST, SSE, WebSocket or filesystem.
-
-### Provided HTTP APIs
-
 - For provided HTTP APIs, use validated OpenAPI as the one contract for methods, paths, credentials, headers, payloads, errors and streams.
 - If OpenAPI is missing, write the contract from its producers and consumers. For generated OpenAPI, use the project's generator.
 - Keep generated contracts and clients read-only. After changes to source definitions, use the project's generator.
 - In provided-boundary docs, give a link to OpenAPI without a second endpoint or payload inventory.
-
-### Other protocol details
-
 - For consumed boundaries, show the correct protocol, endpoints, exchanged data and handoff. A protocol table is permitted.
 - For streams, include the connection endpoint, direction, message meaning and disconnect/reconnect guarantees in the owning contract.
 - Include admission, authentication, failure meaning, ordering, caching and compatibility when they change a consumer's decisions.

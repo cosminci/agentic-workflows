@@ -2,67 +2,46 @@
 
 ## Start
 
-### Load context
-
 - Read project entrypoints and applicable sources.
 - Use living knowledge as authority, not archived proposals unless explicitly designated.
 - On resumption, use recorded decisions and results. Read changed sources and sources necessary for a new question.
-- Record scope, baseline, workflow revision, decisions, test mapping and check results in ignored `.agent-work/<slug>/state.md`.
-- For a new branch, record classification and matching branch naming.
-
-### Delegate only when necessary
-
 - Do the work directly. Use a subagent for mandatory independent review.
 - For other delegation, get maintainer approval for a specified correctness blocker before launch.
 - Convenience, speed, parallelism and task size are not blockers.
 - Keep mandatory independent review when the maintainer requests direct implementation.
-
-### Choose the work path
-
+- Record scope, baseline, workflow revision, decisions, test mapping and check results in ignored `.agent-work/<slug>/state.md`.
+- For a new branch, record classification and matching branch naming.
+- For an investigation, find the cause before repair selection.
+- Accept no-change and inconclusive reports. These reports do not give repair authority.
+- Put observations, hypotheses and conclusions in different categories.
+- Record tested hypotheses, evidence for and against them, confidence and unknowns.
 - Use a spec for important features or significant design changes with consequential decisions.
-- When intent is settled, implement bugs, refactors, improvements, usability changes and small features directly.
-- Doc Sync alone does not require a spec.
+- Implement bugs, refactors, improvements, usability changes and small features directly when intent is settled; Doc Sync alone does not require a spec.
 - Without a spec, examine the candidate against baseline behavior, contracts and engineering rules.
 
 ## Understand and decide
 
-### Decision authority
-
 - Use [discovery](discovery.md) for unsettled intent, consequential design and spec amendments.
 - The maintainer has authority over intent, requirements, scope, acceptance and important design decisions.
-- Challenge the preferred approach against facts before you recommend it. When local precedent is questionable, investigate credible external alternatives.
+- Challenge the preferred approach against facts before recommending it; investigate credible external alternatives when local precedent is questionable.
 - Put requirements with approval, proposals and decisions with approval in different categories.
-
-### Approval boundaries
-
 - Use [contract evolution](principles.md#evolve-existing-responsibilities) before implementation selection.
-- Resolve prerequisite decisions first. Outside spec discovery, get maintainer decisions for intent or important choices that evidence cannot answer.
+- Resolve dependent decisions in dependency order; outside spec discovery, get maintainer decisions for intent or important choices evidence cannot answer.
 - Stop only the work that depends on the missing decision.
 - Keep supplied decisions unless contrary evidence makes a new decision necessary.
 - When precedent agrees, continue with additions in the scope of approval that keep responsibilities and guarantees.
 - Before responsibility additions/moves, guarantee changes, product tradeoffs without decisions or rule exceptions, get approval.
 - Use [the design template](templates/design-map.md) for that decision.
-
-### Diagnose before repair
-
 - Examine the specified behavior, ownership or feasibility question. Stop when the evidence answers it.
 - Record observed findings or a checkable reason that no experiment was necessary.
 - Open a decision again only for contrary evidence.
 - For diagnosis, examine the baseline model.
-- Select a repair only when source evidence shows the cause and you know the expected behavior.
-- Record observations, hypotheses and conclusions separately. For tested hypotheses, record evidence for and against, confidence and unknowns.
-- Accept no-change and inconclusive reports. These reports do not give repair authority.
+- Select a repair only with source evidence for the cause and known expected behavior.
 - For intent or redesign without a decision, get a maintainer decision.
-
-### Supporting activities
-
 - Use brainstorming, grilling, domain modeling or a prototype/spike only for a specified uncertainty.
 - Get agreement on the session before its start.
 - If the maintainer declines, get missing decisions or continue when intent is clear.
 - Usual investigation and execution choices are in scope.
-
-### UX experiments
-
 - Examine UX in the application. If a necessary answer is missing, get agreement on an experiment's question, evidence and budget.
 - Use Haiku 5.5 as the experiment default after approval. Keep the 10-minute target and 15-minute active-work limit.
 - Get approval before more time or a different model. Tell the maintainer when the selected model is not available.
@@ -75,14 +54,7 @@
 - When warranted, use the [change template](templates/change-spec.md) to record agreed discovery results, not to discover the design.
 - Spec approval includes behavior and design decisions in `proposal.md`.
 - Start implementation only after the permitted spec merge.
-- For subsequent model changes, follow [the amendment rule](#amend-a-spec).
-
-### Amend a spec
-
-1. Get approval for the amendment scope before tests or code.
-2. Update affected spec criteria before tests or code.
-3. After approval, start implementation without a second spec-only merge unless local policy or the maintainer requires it.
-4. Include the amended spec in the implementation PR.
+- Use the amendment rule for subsequent model changes.
 
 ## Approvals and delivery
 
@@ -99,8 +71,6 @@
 
 ## Implement and check
 
-### Design and test first
-
 - Examine a pattern's design before use. Use it when applicable to the task.
 - Complete [design-signal analysis](principles.md#guardrails) before edits.
 - For new behavior, add its tests as one group before production changes.
@@ -109,9 +79,6 @@
 - Complete a related code-and-test change before targeted validation.
 - Use a previous check only for a specified compiler or type uncertainty.
 - Use [test ownership and proof boundaries](principles.md#tests) for changed behavior.
-
-### Validate and review
-
 - Start with the smallest available checks for the change. Then do the other mandatory publication checks.
 - While their code and dependencies have no changes, keep results.
 - Complete [review and closure](reviewer.md) after the last edit.
@@ -122,9 +89,10 @@
 - Give a demonstration only for a specified journey risk without test evidence or a maintainer request.
 - Get agreement on the scenario before the demonstration.
 - Get confirmation before publication.
-
-### Keep docs current
-
+- For an amendment, get approval for its scope before tests or code.
+- Update affected spec criteria before tests or code.
+- After amendment approval, start implementation without a second spec-only merge unless local policy or the maintainer makes that merge mandatory.
+- Include the amended spec in the implementation PR.
 - For spec-backed work, keep Doc Sync accurate during implementation.
 - Put deltas with admission evidence in living docs during archive.
 - Without a spec, include directly related doc updates with implementation.
