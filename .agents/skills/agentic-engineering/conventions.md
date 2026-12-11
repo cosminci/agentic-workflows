@@ -182,9 +182,9 @@ Use each `CV` code as a stable review identifier. Each code covers every obligat
 - Pass fixed values and effects directly, even if they fail or wait.
 - Use a callback only when the argument changes the answer or the test needs to record it.
 - Keep dependency policy out of substitutes.
-- Put observation Refs first in builder arguments.
-- Use at most one suite-local Refs for call records, not stub responses.
-- Remove Refs when no scenario asserts observations.
+- When tests assert dependency calls, define one suite-local `private final case class Refs`. Keep only asserted fields; keep stub responses separate.
+- Each test covers one scenario or flow, including that flow's related scenarios. Create one fresh `Refs` inside the test body and pass it first to `buildX`.
+- Record repeated calls to the same API in an ordered sequence field. Assert the full sequence.
 - Give responses, failures and clocks as builder inputs.
 - Create substitutes in the builder. Return only the module under test.
 - Keep fixed response defaults in test code only.
