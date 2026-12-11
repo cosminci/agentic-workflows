@@ -102,13 +102,11 @@ Examine all eight rules against the changed work and its consumers. Record findi
 
 Language and task type change applicability, not authority.
 
-Use convention violations, code smells and failed quality gates as signals of possible defects. This includes all project build guardrails.
-
-For each signal, find its cause before you select a repair.
+Treat convention violations, code smells and failed build guardrails as symptoms of possible defects. Find and fix the underlying cause; do not silence a signal while its cause remains.
 
 Examine responsibility boundaries, contracts, dependencies and valid states. Correct the cause at its owner and dependent callers.
 
-A passing check or a better metric is not a repair if the cause remains. A format change, wrapper, suppression or smaller test suite does not correct a design defect.
+A passing check or better metric does not prove that the cause is fixed.
 
 If the evidence shows no design defect, record that evidence. Keep mandatory gates and scoped approval rules.
 

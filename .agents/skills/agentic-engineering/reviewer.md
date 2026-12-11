@@ -51,6 +51,11 @@ The command checks the selected reviewer's approval and its commit, not the qual
 - Keep unread source, missing access/checks and unanswered design concerns open, not passed or inapplicable.
 - Examine all eight foundations, even when no automation enforces a rule.
 - Use [design-signal analysis](principles.md#guardrails) for suspected defects and evidence-backed kept signals. Complete the analysis even when no defect is found.
+- Review changes that weaken or disable rules or checks, suppress findings, exclude coverage or lower thresholds.
+- Also review test removals or merges, and code or test splits made only to meet limits.
+- For cause-based repairs, record source evidence for the cause and how the change corrects it.
+- For exceptions, record the rule owner's required evidence and approval.
+- Fail review if a change clears the signal without a cause-based repair or a rule-owner-approved exception.
 - Record every acceptance criterion and edge case with a named scenario and test evidence at its enforcing boundary.
 - For each guarantee affected by a test refactor, name the assertion that still proves it and the bug it catches.
 - When a spec is warranted, examine `proposal.md` through the spec evidence rows, including design evolution and supporting decisions.
