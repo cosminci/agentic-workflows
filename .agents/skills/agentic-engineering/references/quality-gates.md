@@ -24,7 +24,7 @@ For Scala, use the [two convention passes](../reviewer.md#scala-convention-passe
 
 | Rule owner | Evidence to examine |
 | --- | --- |
-| [Design signals](../principles.md#guardrails) | Baseline/current owner and suite size, wide APIs, bulky operands, sequencing, fixture dependencies, suspected defect and caller effect. |
+| [Design signals](../principles.md#guardrails) | Baseline/current owner and suite line counts, any approved [size exception](../principles.md#test-suite-size), wide APIs, bulky operands, sequencing, fixture dependencies, suspected defect and caller effect. |
 | [Shared conventions](../conventions.md#shared) | Method behavior against the name at its call sites, value roles, scenario order and complete observable assertions after formatting. |
 | [Scala syntax](../conventions.md#syntax) | Production and test gate results, plus manual evidence for uncovered declarations, expressions and calls. Examine argument roles and return-type contracts even when the gates pass. |
 | [Modules and results](../conventions.md#modules-and-results) | Trait/factory/implementation/result declarations and operation outcome distinctions. Trace object helpers, including private helpers, from their callers to find who makes each business decision and which dependencies the caller can substitute. |

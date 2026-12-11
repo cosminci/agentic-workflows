@@ -240,9 +240,14 @@ Use [the review procedure](../reviewer.md#reported-misses) to run these candidat
 | A comprehension step hides parsing and validation of an external response | Discuss | Examine who owns rejection and what the caller sees. Moving the code to a helper does not settle either question. |
 | A pattern-match branch binds a case-class or enum value and accesses all its fields | Block | Destructuring: the branch conceals its consumed facts behind field access. Bind the fields in the pattern. |
 | A pattern-match branch destructures and uses all fields | Pass | The branch gives its consumed facts names in the pattern. |
-| A 40-line owner has a 160-line suite | Discuss | Examine scenario responsibilities, dependency isolation and fixtures. Size without other evidence does not show a defect. |
+| A 40-line owner has an 80-line suite | Pass on size | The suite meets the [limit](../foundations.md#7-keeping-complexity-in-check). Its size does not prove its design is sound. |
+| A 40-line owner has an 81-line suite without an exception | Block | It exceeds the limit. Check [the design signals](../principles.md#test-suite-size) before you choose a repair. |
+| A 40-line owner has a 160-line suite without an exception | Block | The suite needs an exception, even if size alone does not show a design defect. |
 | That suite uses the real planner and duplicates its policy cases | Block | Test isolation: the suite exercises owner and planner despite their injectable boundary. |
-| The suite substitutes the planner with cases for only the owner's decisions, failures and cancellation | Pass | Full contract proof can give a reason for the kept size without additional responsibility. |
+| The 160-line suite substitutes the planner and proves only the owner's decisions, failures and cancellation. Evidence shows that a simpler design or smaller suite cannot keep this proof, and the maintainer approves the exception. | Pass | The approved exception keeps necessary contract proof without adding responsibility. |
+| A normalizer returns per-field facts in two forms. Every caller reads only one form, but the suite constructs and asserts both. | Block | The result contract is redundant. A fixture helper would keep both forms. |
+| The normalizer returns one per-field result. The suite still rejects regressions in the outcomes that callers observe. | Pass | The production contract removes the fixture burden without losing behavior proof. |
+| A normalizer with only a `Monad` constraint and no cancellation policy tests the effect runtime's cancellation | Block | The case proves a dependency guarantee, not the normalizer's contract. |
 | A pass-through helper conceals the same wide call as a claimed design repair | Block | Parameter relocation keeps the demonstrated defect. |
 | Naming two large assertion operands makes the full outcome harder to compare | Discuss | Compare both forms. If the clearer form needs a gate exclusion, record why and get scoped approval. |
 | Mixed generators and pure bindings have a demonstrated same-level reason but no scoped approval | Block | The design reason does not approve the sequencing exception. |
