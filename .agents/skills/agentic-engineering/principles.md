@@ -211,12 +211,10 @@ Use these refinements with the [engineering foundations](foundations.md), which 
 
 ### Test suite size
 
-Use the same line-count method for the suite and the production code that belongs to its owning module. If the suite exceeds [the limit](foundations.md#7-keeping-complexity-in-check), check for these causes before you change the tests:
+Count lines the same way in the suite and its production module. If the suite exceeds [the limit](foundations.md#7-keeping-complexity-in-check), check for these causes:
 
-- **Mixed responsibilities.** Check for responsibilities that need separate tests, such as workflow execution combined with scheduling or orchestration.
-- **Wrong proof boundary.** Check whether cases prove the owning trait's contract or exercise low-level internal or external mechanics. Remove duplicate checks of guarantees from libraries or dependencies.
-- **Complex fixtures.** Check whether the module requires inputs it does not use or returns the same facts in multiple forms.
+- The module schedules or coordinates a workflow and also runs it. Tests must set up both to check either one.
+- Tests check low-level details outside the module's contract or repeat checks for guarantees from libraries and other dependencies.
+- Fixtures grow because the module takes inputs it does not use or returns the same facts twice.
 
-Size alone does not prove a design defect. Do not remove necessary proof to meet the limit.
-
-For an exception, record both line counts, the guarantees the suite proves and why a simpler design or smaller suite cannot prove them. Get [scoped maintainer approval](executor.md#approvals-and-delivery).
+Preserve contract coverage. For an exception, record why the suite needs to be larger and get [scoped maintainer approval](executor.md#approvals-and-delivery).

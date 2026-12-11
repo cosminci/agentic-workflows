@@ -78,7 +78,7 @@ Add complexity only for delivered value.
 - Before a spec, record what to keep, change, add or divide, with reasons.
 - Examine the decision again when evidence changes.
 - Examine implementations larger than a screenful.
-- Limit each test suite to twice the lines of code of the production module it tests. Keep a larger suite only with a justified, [approved exception](principles.md#test-suite-size).
+- Limit each test suite to twice the lines of code in its production module. Larger suites need a [justified exception](principles.md#test-suite-size).
 - Use testing difficulty as a design signal.
 - Put new responsibilities at their owners in the change that makes them necessary.
 - Record reasons for larger cohesive units.
