@@ -240,9 +240,10 @@ Use [the review procedure](../reviewer.md#reported-misses) to run these candidat
 | A comprehension step hides parsing and validation of an external response | Discuss | Examine who owns rejection and what the caller sees. Moving the code to a helper does not settle either question. |
 | A pattern-match branch binds a case-class or enum value and accesses all its fields | Block | Destructuring: the branch conceals its consumed facts behind field access. Bind the fields in the pattern. |
 | A pattern-match branch destructures and uses all fields | Pass | The branch gives its consumed facts names in the pattern. |
-| A 40-line owner has a 160-line suite | Discuss | Examine scenario responsibilities, dependency isolation and fixtures. Size without other evidence does not show a defect. |
-| That suite uses the real planner and duplicates its policy cases | Block | Test isolation: the suite exercises owner and planner despite their injectable boundary. |
-| The suite substitutes the planner with cases for only the owner's decisions, failures and cancellation | Pass | Full contract proof can give a reason for the kept size without additional responsibility. |
+| A 40-line module has an 80-line suite | Pass on size | The suite meets the [limit](../foundations.md#7-keeping-complexity-in-check). |
+| A 40-line module has an 81-line suite without an exception | Block | The suite exceeds the limit. |
+| A suite uses the real planner and repeats its policy cases | Block | Test isolation: the planner is a separate dependency that the suite can substitute. |
+| An oversized suite substitutes the planner and needs all its cases to prove the module's decisions, failures and cancellation | Pass with approval | A [justified exception](../principles.md#test-suite-size) keeps necessary tests. |
 | A pass-through helper conceals the same wide call as a claimed design repair | Block | Parameter relocation keeps the demonstrated defect. |
 | Naming two large assertion operands makes the full outcome harder to compare | Discuss | Compare both forms. If the clearer form needs a gate exclusion, record why and get scoped approval. |
 | Mixed generators and pure bindings have a demonstrated same-level reason but no scoped approval | Block | The design reason does not approve the sequencing exception. |

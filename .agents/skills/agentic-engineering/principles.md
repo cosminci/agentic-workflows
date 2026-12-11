@@ -208,3 +208,13 @@ Use these refinements with the [engineering foundations](foundations.md), which 
 - At each coverage gate, find the missing observable guarantee. The 100% threshold does not change this analysis.
 - For composition or unreachable code, give evidence for a repository-permitted exclusion.
 - Get execution's scoped approval for that exclusion.
+
+### Test suite size
+
+Count lines the same way in the suite and its production module. If the suite exceeds [the limit](foundations.md#7-keeping-complexity-in-check), check for these causes:
+
+- The module schedules or coordinates a workflow and also runs it. Tests must set up both to check either one.
+- Tests check low-level details outside the module's contract or repeat checks for guarantees from libraries and other dependencies.
+- Fixtures grow because the module takes inputs it does not use or returns the same facts twice.
+
+Preserve contract coverage. For an exception, record why the suite needs to be larger and get [scoped maintainer approval](executor.md#approvals-and-delivery).
