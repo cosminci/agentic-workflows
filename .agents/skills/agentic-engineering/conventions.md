@@ -182,7 +182,7 @@ Use each `CV` code as a stable review identifier. Each code covers every obligat
 One injected dependency gets one substitute. Each method reply or clock that cases vary gets one named `buildX` parameter. See [the builder example](references/examples.md#builder-substitutes-and-refs).
 
 - Use one suite-local `buildX`. It creates and injects the substitutes and returns only the real module under test.
-- Type a reply parameter as the plain reply and lift it in the substitute: `deleteResult.pure[IO]`. Use `IO[Reply]` only when a case raises, waits or defers in that reply.
+- Type a reply parameter as the plain reply and lift it in the substitute: `removal.pure[IO]`. Use `IO[Reply]` only when a case raises, waits or defers in that reply.
 - When the reply depends on the request, pass `Map[Request, Reply]` and fail on a missing key. Arrange a not-found reply under the requested key. Use a function only when a map cannot list the requests.
 - Key a reply by every argument the module computes. Ignore only arguments that pass the case's input through unchanged.
 - Delete constant lambdas (`_ => reply`) and `maybeX: Option[Reply] = None` overrides beside a reply.

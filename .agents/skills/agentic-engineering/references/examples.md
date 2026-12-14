@@ -139,57 +139,58 @@ scenarios.foreach { case Scenario(attention, expectsWarning) =>
 ### Builder, substitutes and Refs
 
 ```scala
-test("should remove the photo's metadata and content"):
+test("should remove the marked photo and its original"):
+  val plant      = PlantId("basil")
+  val photo      = PhotoId("leaf")
   val refs       = Refs()
-  val reconciler = buildReconciler(refs, pending = Map(plantId -> Vector(photoId)))
+  val reconciler = buildReconciler(refs, markedForRemoval = Map(plant -> Vector(photo)))
 
   for
-    result          <- reconciler.reconcile(plantId)
-    metadataDeletes <- refs.metadataDeletes.get
-    contentDeletes  <- refs.contentDeletes.get
+    result           <- reconciler.reconcile(plant)
+    removedPhotos    <- refs.removedPhotos.get
+    deletedOriginals <- refs.deletedOriginals.get
   yield
-    assertEquals(result, ReconcileResult.Removed(Vector(photoId)))
-    assertEquals(metadataDeletes, Vector(photoId))
-    assertEquals(contentDeletes, Vector(photoId))
+    assertEquals(result, ReconcileResult.Removed(Vector(photo)))
+    assertEquals(removedPhotos, Vector(photo))
+    assertEquals(deletedOriginals, Vector(photo))
 
-test("should keep the content when removing the metadata fails"):
-  val refs    = Refs()
-  val failure = RuntimeException("store down")
-  val reconciler = buildReconciler(
-    refs,
-    pending = Map(plantId -> Vector(photoId)),
-    metadataDelete = DeleteResult.Failed(failure)
-  )
+test("should keep the original when removing the photo fails"):
+  val plant            = PlantId("basil")
+  val photo            = PhotoId("leaf")
+  val failure          = RuntimeException("store down")
+  val markedForRemoval = Map(plant -> Vector(photo))
+  val refs             = Refs()
+  val reconciler       = buildReconciler(refs, markedForRemoval, removal = RemoveResult.Failed(failure))
 
   for
-    result         <- reconciler.reconcile(plantId)
-    contentDeletes <- refs.contentDeletes.get
+    result           <- reconciler.reconcile(plant)
+    deletedOriginals <- refs.deletedOriginals.get
   yield
-    assertEquals(result, ReconcileResult.Failed(photoId, failure))
-    assertEquals(contentDeletes, Vector.empty)
+    assertEquals(result, ReconcileResult.Failed(photo, failure))
+    assertEquals(deletedOriginals, Vector.empty)
 
 final private case class Refs():
-  val metadataDeletes: Ref[IO, Vector[PhotoId]] = Ref.unsafe(Vector.empty)
-  val contentDeletes: Ref[IO, Vector[PhotoId]]  = Ref.unsafe(Vector.empty)
+  val removedPhotos: Ref[IO, Vector[PhotoId]]    = Ref.unsafe(Vector.empty)
+  val deletedOriginals: Ref[IO, Vector[PhotoId]] = Ref.unsafe(Vector.empty)
 
 private def buildReconciler(
     refs: Refs,
-    pending: Map[PlantId, Vector[PhotoId]],
-    metadataDelete: DeleteResult = DeleteResult.Deleted
-): PhotoReconciler =
-  val metadata = new PhotoMetadata:
-    def pendingRemovals(plant: PlantId) = pending.getOrElse(plant, fail(s"unexpected plant $plant")).pure[IO]
-    def delete(photo: PhotoId)          = refs.metadataDeletes.update(_ :+ photo).as(metadataDelete)
-  val content = new PhotoContent:
-    def delete(photo: PhotoId) = refs.contentDeletes.update(_ :+ photo).as(DeleteResult.Deleted)
-  PhotoReconciler(metadata, content)
+    markedForRemoval: Map[PlantId, Vector[PhotoId]],
+    removal: RemoveResult = RemoveResult.Removed
+) =
+  val photos = new PhotoRepository:
+    def findMarkedForRemoval(plant: PlantId) = markedForRemoval.getOrElse(plant, fail(s"unexpected $plant")).pure[IO]
+    def remove(photo: PhotoId)               = refs.removedPhotos.update(_ :+ photo).as(removal)
+  val originals = new PhotoStorage:
+    def delete(photo: PhotoId) = refs.deletedOriginals.update(_ :+ photo).as(DeleteResult.Deleted)
+  PhotoReconciler(photos, originals)
 ```
 
-- `pending` is keyed by plant and fails on a miss. No Refs field records that read.
+- `markedForRemoval` is keyed by plant and fails on a miss. No `Refs` field records that read.
 
-- `metadataDelete` is a plain `DeleteResult`. No case raises, waits or defers in it.
+- `removal` is a plain `RemoveResult`. No case raises, waits or defers in it.
 
-- The failure case asserts `contentDeletes` is empty. That proves metadata is removed first.
+- The failure case asserts `deletedOriginals` is empty. That proves the photo is removed before its original.
 
 A controlled pause or repeated-call scenario can make an effectful substitute necessary.
 
@@ -241,80 +242,80 @@ A toolbar groups related thin-stroke actions. Each action has hover text and an 
 
 ## Review replays
 
-Use [the review procedure](../reviewer.md#reported-misses) to run these candidate/control pairs.
+Use [the review procedure](../reviewer.md#reported-misses) to run these cases. Reject code that matches a row in Don't. Accept code that matches a row in Do.
 
-`Discuss` means the fixture lacks enough evidence for a verdict. Its next step is source examination, not an automatic block or pass.
+### Don't
 
-| Candidate | Mandatory verdict | Rule and effect |
-| --- | --- | --- |
-| `request(Method.PUT)` constructs an HTTP request that `app.run(...)` sends | Block | [CV-01](../conventions.md#cv-01-method-and-value-names): the helper name does not distinguish construction from sending. |
-| `buildRequest(Method.PUT)` constructs the same request; `app.run(...)` sends it | Pass | [CV-01](../conventions.md#cv-01-method-and-value-names): the caller can distinguish construction from execution. |
-| `def request: Request[IO] = savedRequest` exposes a stored request | Pass | [CV-01](../conventions.md#cv-01-method-and-value-names): the property name describes the fact it exposes. |
-| `connectedRequest` constructs a request with connection headers | Block | [CV-01](../conventions.md#cv-01-method-and-value-names): `buildRequestWithConnectionHeaders` describes construction and the added headers. |
-| `selection` serializes a selection payload to JSON | Block | [CV-01](../conventions.md#cv-01-method-and-value-names): `encodeSelection` names the operation and follows `encodeGrant`. |
-| `recordCalls` appends calls to a log | Pass | [CV-01](../conventions.md#cv-01-method-and-value-names): the method records new calls. |
-| `recordCalls` reads calls from a log | Block | [CV-01](../conventions.md#cv-01-method-and-value-names): `readRecordedCalls` distinguishes a read from a write. |
-| A new endpoint rereads/normalizes data from a prepared result | Block | Continuity: two acquisition/normalization owners can disagree. |
-| Two consumers project necessary facts from one sufficient prepared snapshot | Pass | Shared knowledge keeps one authority. A new caller is not sufficient for a layer. |
-| One client contains independently variable book-search and exact-lookup rules | Block | Independent policies change together without necessity. |
-| Thin book-search/exact-lookup wrappers delegate those policies to that client | Block | Wrappers do not change ownership. The same coupling stays. |
-| Different ports contain independently variable external search and exact lookup | Pass | Different responsibilities and failure contracts stay local. |
-| A usecase calls a private object to select a business fallback | Block | [CV-20](../conventions.md#cv-20-business-module-boundary): the object makes a business decision and the caller cannot substitute it. |
-| The usecase selects its fallback in a private method on its implementation | Pass | [CV-20](../conventions.md#cv-20-business-module-boundary): the decision stays with its owner and the test verifies the usecase outcome. |
-| A new injected trait wraps the same fallback with no separate responsibility | Block | [CV-20](../conventions.md#cv-20-business-module-boundary): the trait adds a dependency without an independent responsibility. |
-| A usecase companion defines result types and a factory that constructs the usecase | Pass | [CV-20](../conventions.md#cv-20-business-module-boundary): the companion defines results and constructs the instance without making business decisions. |
-| An additional adapter only coordinates injected application ports and claims a seam suite | Block | Internal collaboration is an application operation, not an external seam. |
-| An adapter makes multiple external calls for one port | Pass | Fetch/decode/snapshot assembly stays at the supplying boundary. |
-| A database adapter selects the user's eligible chapter or business fallback before a write | Block | Usecase ownership: storage mechanics select business policy. |
-| A database adapter validates stored representation and atomically writes the supplied decision | Pass | Representation integrity and persistence stay at the boundary. Selection stays in the usecase. |
-| Unrelated flows use mode flags or optional aggregate fields | Block | Cohesion/valid states: the model conceals dependencies and invalid combinations. |
-| A per-item operation receives unnecessary batch/scope | Block | Caller-shaped API: no consumed fact or decision makes global work necessary. |
-| A single operation uses an Either wrap and immediate unwrap | Block in direct style | There is no dependent composition. The public ADT gives the outcome. |
-| Dependent direct-style steps use Either with lazy adjacent compensation | Pass | Sequencing is linear with explicit primary and compensation failures. |
-| A formatter accepts a nested expected result and assertion across a screen | Discuss | Examine construction for a different responsibility or unclear operands in the full outcome. |
-| `AcceptedIntent(candidate, ImportReadyMetadata(metadata.refineUnsafe[Valid]), None, None, measurements, None)` | Block | Named arguments and bulky operands: absent fields are ambiguous and one nested value needlessly expands the constructor. |
-| Named `readyMetadata` and named absent fields in a compact `AcceptedIntent` call | Pass | The full refined metadata and intent are clear. Each absent field has a role. |
-| A large cohesive unit has same-level statements and a recorded reason | Pass | The reviewer examines approximate size without an automatic exception. |
-| A trait gives primitive operations and a workflow that calls them | Block | API cohesion: orchestration and its building blocks are not sibling operations. |
-| A cohesive trait gives complementary same-level operations to an injected caller | Pass | Composition keeps a small vocabulary without artificial layers or one-method traits. |
-| A new near-duplicate API accepts a variant that the previous contract cannot express | Block | Contract evolution: overlapping paths can diverge. Examine the original API with its callers. |
-| A contract changes with its callers and keeps necessary guarantees | Pass | The building block changes without additional competing APIs. |
-| A shallow method has many parameters | Discuss | Complete responsibility and abstraction-level analysis. A cohesive operation can stay when it obeys the applicable conventions. |
-| A comprehension step hides parsing and validation of an external response | Discuss | Examine who owns rejection and what the caller sees. Moving the code to a helper does not settle either question. |
-| A pattern-match branch binds a case-class or enum value and accesses all its fields | Block | Destructuring: the branch conceals its consumed facts behind field access. Bind the fields in the pattern. |
-| A pattern-match branch destructures and uses all fields | Pass | The branch gives its consumed facts names in the pattern. |
-| A pass-through helper conceals the same wide call as a claimed design repair | Block | Parameter relocation keeps the demonstrated defect. |
-| Naming two large assertion operands makes the full outcome harder to compare | Discuss | Compare both forms. If the clearer form needs a gate exclusion, record why and get scoped approval. |
-| Mixed generators and pure bindings have a demonstrated same-level reason but no scoped approval | Block | The design reason does not approve the sequencing exception. |
-| Mixed generators and pure bindings have a demonstrated same-level reason and scoped maintainer approval | Pass | The approved exception keeps necessary data preparation without a new service or effect-lifted pure helper. |
-| Nested comprehensions mix acquisition, business selection and external encoding | Discuss | Examine ownership and conceptual depth. Less indentation does not correct a mixed-responsibility defect. |
-| A home-NAS deployment adds coordination without a supported requirement | Block | The operating cost has no necessary guarantee. |
-| Manual JSON/refinement plumbing duplicates available library integration | Block | Redundant mechanics add maintenance and error-handling paths. |
-| An index has no access pattern or plan, and redundant stored state stays | Discuss | Examine schema ownership and query cost. Index count does not show optimal design. |
-| Indexes agree with observed joins/filters/order, plan evidence and acceptable write costs | Pass | Query mechanics serve the lifecycle without speculative machinery. |
-| A repair adds a status flag for two mutable copies of one fact | Block | Competing authorities stay, with more possible invalid states. |
-| A repair removes duplicate state at its owner with tests for caller invariants | Pass | The repair removes the cause without a new guard around it. |
-| Usecases and adapters log the same business outcome | Discuss | Examine effect ownership and fragmented orchestration. A log-format change is not the design repair. |
-| A usecase logs its business result with different owners for transport and startup diagnostics | Pass | Effect categories have owners at the necessary abstraction levels. |
-| Source-accurate acceptance checklist recast as design prose | Block | Living-doc altitude: feature walkthroughs are not strategic system context. |
-| A lifecycle or recovery change uses `Doc Sync: None` without examination of affected docs | Block | A missing edit can keep incorrect strategic knowledge outside the candidate-file manifest. |
-| `Doc Sync: None` gives examined owners and evidence of correct strategic statements | Pass | Source-backed no-change decisions prevent stale docs and unnecessary feature prose. |
-| A paragraph or different document duplicates a diagram's dispatch/checkpoint order | Block | One fact has two owners. Clearer wording does not remove the duplicate. |
-| A lifecycle diagram has an invariant for the uncertain effect that prevents cleanup | Pass | The invariant answers a safety question that the arrows do not answer. |
-| Individual test scenarios/fixtures become testing strategy | Block | Testing contains risks and proof boundaries, not a scenario catalog. |
-| Testing strategy contains links to each suite and summaries of its cases | Block | Suite links give no missing strategic knowledge. The inventory can diverge from code. |
-| A contracts table gives Scala adapters or traits, not methods, paths or stream exchanges | Block | Consumers cannot find the supported protocol. Implementation discovery adds no strategic value. |
-| OpenAPI contains HTTP paths, payloads, JSON/SSE selection, framing and reconnect/read guarantees. Provided-boundary docs give its link | Pass | Clients and proxies get one wire contract without a second inventory. |
-| HTTP paths and payloads exist only in prose because OpenAPI is missing | Block | Write the standard contract. A prose table is not its replacement. |
-| A contract adds WebSocket transport for notifications, but the service emits SSE | Block | Consumers get a protocol that the application does not give. |
-| A consumed-protocol table gives correct endpoints, exchanged data and handoff | Pass | The consumer gets the necessary integration facts. |
-| Copied schema/catalog/configuration inventories become context | Block | Authoritative definitions get a stale duplicate owner. |
-| A system-level lifecycle/sequence diagram includes essential consistency guarantees | Pass | Design gives long-term relationships and decisions. |
-| A risk-to-boundary strategy gives the limits of component proof | Pass | Testing gives the confidence model without copied scenarios. |
-| Source evidence gives supported startup/recovery and monitoring gaps | Pass | Operations gives available capability and safe intervention. |
-| A project design doc says “Use clean architecture” without a project constraint or decision | Block | A general aspiration does not change a concrete reader decision. |
-| A backup procedure stops the sole writer for the database and referenced media | Pass | The instruction gives a recovery constraint that isolated file definitions cannot give. |
-| A short spec has no failure outcome or enforcing owner | Block | Signal is not word count. The necessary contract is not full. |
+| Don't | Rule and effect |
+| --- | --- |
+| `request(Method.PUT)` constructs an HTTP request that `app.run(...)` sends | [CV-01](../conventions.md#cv-01-method-and-value-names): the helper name does not distinguish construction from sending. |
+| `connectedRequest` constructs a request with connection headers | [CV-01](../conventions.md#cv-01-method-and-value-names): `buildRequestWithConnectionHeaders` describes construction and the added headers. |
+| `selection` serializes a selection payload to JSON | [CV-01](../conventions.md#cv-01-method-and-value-names): `encodeSelection` names the operation and follows `encodeGrant`. |
+| `recordCalls` reads calls from a log | [CV-01](../conventions.md#cv-01-method-and-value-names): `readRecordedCalls` distinguishes a read from a write. |
+| A new endpoint rereads/normalizes data from a prepared result | Continuity: two acquisition/normalization owners can disagree. |
+| One client contains independently variable book-search and exact-lookup rules | Independent policies change together without necessity. |
+| Thin book-search/exact-lookup wrappers delegate those policies to that client | Wrappers do not change ownership. The same coupling stays. |
+| A usecase calls a private object to select a business fallback | [CV-20](../conventions.md#cv-20-business-module-boundary): the object makes a business decision and the caller cannot substitute it. |
+| A new injected trait wraps the same fallback with no separate responsibility | [CV-20](../conventions.md#cv-20-business-module-boundary): the trait adds a dependency without an independent responsibility. |
+| An additional adapter only coordinates injected application ports and claims a seam suite | Internal collaboration is an application operation, not an external seam. |
+| A database adapter selects the user's eligible chapter or business fallback before a write | Usecase ownership: storage mechanics select business policy. |
+| Unrelated flows use mode flags or optional aggregate fields | Cohesion/valid states: the model conceals dependencies and invalid combinations. |
+| A per-item operation receives unnecessary batch/scope | Caller-shaped API: no consumed fact or decision makes global work necessary. |
+| In direct style, a single operation uses an Either wrap and immediate unwrap | There is no dependent composition. The public ADT gives the outcome. |
+| `AcceptedIntent(candidate, ImportReadyMetadata(metadata.refineUnsafe[Valid]), None, None, measurements, None)` | Named arguments and bulky operands: absent fields are ambiguous and one nested value needlessly expands the constructor. |
+| A trait gives primitive operations and a workflow that calls them | API cohesion: orchestration and its building blocks are not sibling operations. |
+| A new near-duplicate API accepts a variant that the previous contract cannot express | Contract evolution: overlapping paths can diverge. Examine the original API with its callers. |
+| A shallow method takes many parameters | Find the missing responsibility split. A wrapper or parameter bag does not correct decomposition. |
+| A pattern-match branch binds a case-class or enum value and accesses all its fields | Destructuring: the branch conceals its consumed facts behind field access. Bind the fields in the pattern. |
+| A pass-through helper conceals the same wide call as a claimed design repair | Parameter relocation keeps the demonstrated defect. |
+| Mixed generators and pure bindings have a demonstrated same-level reason but no scoped approval | The design reason does not approve the sequencing exception. |
+| A home-NAS deployment adds coordination without a supported requirement | The operating cost has no necessary guarantee. |
+| Manual JSON/refinement plumbing duplicates available library integration | Redundant mechanics add maintenance and error-handling paths. |
+| A repair adds a status flag for two mutable copies of one fact | Competing authorities stay, with more possible invalid states. |
+| Usecases and adapters log the same business outcome | Two owners log one outcome. A log-format change does not fix it. |
+| Source-accurate acceptance checklist recast as design prose | Living-doc altitude: feature walkthroughs are not strategic system context. |
+| A lifecycle or recovery change uses `Doc Sync: None` without examination of affected docs | A missing edit can keep incorrect strategic knowledge outside the candidate-file manifest. |
+| A paragraph or different document duplicates a diagram's dispatch/checkpoint order | One fact has two owners. Clearer wording does not remove the duplicate. |
+| Individual test scenarios/fixtures become testing strategy | Testing contains risks and proof boundaries, not a scenario catalog. |
+| Testing strategy contains links to each suite and summaries of its cases | Suite links give no missing strategic knowledge. The inventory can diverge from code. |
+| A contracts table gives Scala adapters or traits, not methods, paths or stream exchanges | Consumers cannot find the supported protocol. Implementation discovery adds no strategic value. |
+| HTTP paths and payloads exist only in prose because OpenAPI is missing | Write the standard contract. A prose table is not its replacement. |
+| A contract adds WebSocket transport for notifications, but the service emits SSE | Consumers get a protocol that the application does not give. |
+| Copied schema/catalog/configuration inventories become context | Authoritative definitions get a stale duplicate owner. |
+| A project design doc says “Use clean architecture” without a project constraint or decision | A general aspiration does not change a concrete reader decision. |
+| A short spec has no failure outcome or enforcing owner | Signal is not word count. The necessary contract is not full. |
+
+### Do
+
+| Do | Rule and effect |
+| --- | --- |
+| `buildRequest(Method.PUT)` constructs an HTTP request that `app.run(...)` sends | [CV-01](../conventions.md#cv-01-method-and-value-names): the caller can distinguish construction from execution. |
+| `def request: Request[IO] = savedRequest` exposes a stored request | [CV-01](../conventions.md#cv-01-method-and-value-names): the property name describes the fact it exposes. |
+| `recordCalls` appends calls to a log | [CV-01](../conventions.md#cv-01-method-and-value-names): the method records new calls. |
+| Two consumers project necessary facts from one sufficient prepared snapshot | Shared knowledge keeps one authority. A new caller is not sufficient for a layer. |
+| Different ports contain independently variable external search and exact lookup | Different responsibilities and failure contracts stay local. |
+| A usecase selects its business fallback in a private method on its implementation | [CV-20](../conventions.md#cv-20-business-module-boundary): the decision stays with its owner and the test verifies the usecase outcome. |
+| A usecase companion defines result types and a factory that constructs the usecase | [CV-20](../conventions.md#cv-20-business-module-boundary): the companion defines results and constructs the instance without making business decisions. |
+| An adapter makes multiple external calls for one port | Fetch/decode/snapshot assembly stays at the supplying boundary. |
+| A database adapter validates stored representation and atomically writes the supplied decision | Representation integrity and persistence stay at the boundary. Selection stays in the usecase. |
+| Dependent direct-style steps use Either with lazy adjacent compensation | Sequencing is linear with explicit primary and compensation failures. |
+| Named `readyMetadata` and named absent fields in a compact `AcceptedIntent` call | The full refined metadata and intent are clear. Each absent field has a role. |
+| A large cohesive unit has same-level statements and a recorded reason | The reviewer examines approximate size without an automatic exception. |
+| A cohesive trait gives complementary same-level operations to an injected caller | Composition keeps a small vocabulary without artificial layers or one-method traits. |
+| A contract changes with its callers and keeps necessary guarantees | The building block changes without additional competing APIs. |
+| A pattern-match branch destructures and uses all fields | The branch gives its consumed facts names in the pattern. |
+| Mixed generators and pure bindings have a demonstrated same-level reason and scoped maintainer approval | The approved exception keeps necessary data preparation without a new service or effect-lifted pure helper. |
+| Indexes agree with observed joins/filters/order, plan evidence and acceptable write costs | Query mechanics serve the lifecycle without speculative machinery. |
+| A repair removes duplicate state at its owner with tests for caller invariants | The repair removes the cause without a new guard around it. |
+| A usecase logs its business result with different owners for transport and startup diagnostics | Effect categories have owners at the necessary abstraction levels. |
+| `Doc Sync: None` gives examined owners and evidence of correct strategic statements | Source-backed no-change decisions prevent stale docs and unnecessary feature prose. |
+| A lifecycle diagram has an invariant for the uncertain effect that prevents cleanup | The invariant answers a safety question that the arrows do not answer. |
+| OpenAPI contains HTTP paths, payloads, JSON/SSE selection, framing and reconnect/read guarantees. Provided-boundary docs give its link | Clients and proxies get one wire contract without a second inventory. |
+| A consumed-protocol table gives correct endpoints, exchanged data and handoff | The consumer gets the necessary integration facts. |
+| A system-level lifecycle/sequence diagram includes essential consistency guarantees | Design gives long-term relationships and decisions. |
+| A risk-to-boundary strategy gives the limits of component proof | Testing gives the confidence model without copied scenarios. |
+| Source evidence gives supported startup/recovery and monitoring gaps | Operations gives available capability and safe intervention. |
+| A backup procedure stops the sole writer for the database and referenced media | The instruction gives a recovery constraint that isolated file definitions cannot give. |
 
 ## Provenance
 
