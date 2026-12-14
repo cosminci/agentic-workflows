@@ -37,10 +37,11 @@ Use only exceptions specified by the rule owner or approved through [execution](
 #### CV-03: Scenario and outcome clarity
 
 - Assert full observable outcomes in tests.
-- Keep test setup deterministic. Share wiring, not the inputs and stub responses that explain the outcome.
+- Keep test setup deterministic. If changing a `buildX` default changes a case's result, move that reply into the case.
+- Give each acceptance criterion one named case. Its assertions fail when the criterion breaks, including each `before`, `after`, `only` or `once` in its name.
 - Separate Arrange, Act and Assert with blank lines outside `for` comprehensions.
 - In tests that use `for`, put pure setup before the comprehension, bind effectful setup and the action without gaps, and put assertions in `yield`.
-- Order scenarios from the module's core guarantees to secondary behavior and edge cases. Keep table rows in semantic order.
+- Make the suite's first member the module's main-guarantee case. Follow it with secondary behavior, then edge cases. Keep table rows in semantic order.
 - Use table tests for cases with only input differences.
 - Give suites names for their production boundaries.
 - Start case names with `should`, after the runner prefix when necessary.
@@ -172,36 +173,45 @@ Use each `CV` code as a stable review identifier. Each code covers every obligat
 
 #### CV-50: Suite ownership
 
-- Use [trait-owned testing](principles.md#tests) for each trait's operation scenarios.
+- Test each usecase or port trait in exactly one suite, and only that trait, per [trait-owned testing](principles.md#tests).
 - Use `<Trait>ComponentTest` for usecase suites and `<Trait>SeamIntegrationTest` for port suites.
 - Put architecture rules in one ArchitectureTest with one test.
 
 #### CV-51: Builders and substitutes
 
-- Use one suite-local `buildX` when the module needs a builder. Give it scenario-variable responses.
-- Pass fixed values and effects directly, even if they fail or wait.
-- Use a callback only when the argument changes the answer or the test needs to record it.
+One injected dependency gets one substitute. Each method reply or clock that cases vary gets one named `buildX` parameter. See [the builder example](references/examples.md#builder-substitutes-and-refs).
+
+- Use one suite-local `buildX`. It creates and injects the substitutes and returns only the real module under test.
+- Type a reply parameter as the method's plain result and lift it in the substitute. Take an effect only when a case raises, waits or defers in that reply.
+- Arrange a dependency failure as the failure result its contract returns, such as `RemoveResult.Failed(cause)`. Do not throw an exception the dependency does not throw.
+- When the reply depends on the request, pass a map keyed by request and fail the test on a missing key. Arrange a not-found reply under the requested key. Use a function only when a map cannot list the requests.
+- Key a reply by every argument the module computes. Ignore only arguments that pass the case's input through unchanged.
+- Delete functions that ignore their argument to return a constant, and optional overrides beside a reply.
 - Keep dependency policy out of substitutes.
-- When tests assert dependency calls, define one suite-local `private final case class Refs`. Keep only asserted fields; keep stub responses separate.
-- Each test covers one scenario or flow, including that flow's related scenarios. Create one fresh `Refs` inside the test body and pass it first to `buildX`.
-- Record repeated calls to the same API in an ordered sequence field. Assert the full sequence.
-- Give responses, failures and clocks as builder inputs.
-- Create substitutes in the builder. Return only the module under test.
 - Keep fixed response defaults in test code only.
+
+One asserted effectful method gets one call record in `Refs`.
+
+- Define one suite-local `Refs` class. It initializes one ordered call record per asserted effectful method and holds no replies.
+- Each test covers one scenario or flow. It creates a fresh `Refs()` and passes it first to `buildX`.
+- The substitute appends the call to its record, then returns its reply. It never reads `Refs`.
+- Assert the exact sequence of each record the scenario depends on.
+- An unconfigured reply does not forbid a call. Assert an empty record only when the scenario's guarantee depends on the call not happening.
+- Do not record a read whose keyed reply decides the result. Record a read only when the result cannot show its count, limit or repetition.
+- To prove A runs before B, assert B's record is empty in A's failure case.
 
 #### CV-52: Scenario setup and table data
 
 - Keep named argument roles in captured call observations.
 - Give each control flag's state in its scenario.
 - Use named local values for test setup.
-- Bind each effectful setup allocation to a local name instead of unpacking positional setup tuples in a combinator.
-- Give dependencies/responses directly to builders.
+- Bind each effectful setup allocation to a named local. Delete `.tupled`, `mapN` and `flatMapN` over setup allocations.
 - Keep component, controls, inputs and expected results out of setup tuples.
 - Use named table fields for one behavior.
 - A key/value pair can express one association. Use named fields for larger tuples.
 - Named-tuple annotations do not label positional call values.
 - Keep resource controls and fixture data with different responsibilities out of the row.
-- Start the suite with scenarios. Put each scenario's inputs, substitute responses and expected outcomes in the scenario. Keep shared data next to the cases that use it, and put `Refs` and `buildX` after the scenarios.
+- Put the first case's data inline. Put each scenario's deciding inputs, substitute replies and expected outcomes in the scenario. Put data shared by later cases beside the first of them. Put `Refs` and `buildX` last.
 - Interpolate the actual domain variant in test names.
 - See [named setup controls](references/examples.md#named-setup-controls).
 

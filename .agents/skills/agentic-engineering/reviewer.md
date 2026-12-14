@@ -57,7 +57,7 @@ The command checks the selected reviewer's approval and its commit, not the qual
 - For exceptions, record the rule owner's required evidence and approval.
 - Fail review if a change clears the signal without a cause-based repair or a rule-owner-approved exception.
 - Record every acceptance criterion and edge case with a named scenario and test evidence at its enforcing boundary.
-- For each guarantee affected by a test refactor, name the assertion that still proves it and the bug it catches.
+- For each case or assertion that a test refactor deletes or renames against the base, name the case and assertion that still prove its guarantee and the bug they catch, or record approval to drop the guarantee.
 - When a spec is warranted, examine `proposal.md` through the spec evidence rows, including design evolution and supporting decisions.
 - Examine source, diagrams and tables together for contradictory facts or duplicated ownership.
 - Examine writing through its own source and dictionary, not wrapping results alone.
@@ -95,6 +95,6 @@ Use execution's fallback when mandatory review is unavailable or prohibited.
 - Open the failed gate across the affected design and consumers, not only the reported example.
 - Identify the cause: unclear ownership/rule, missing source examination, weak evidence or premature closure.
 - For a changed review rule, independently replay the missed case and a valid control.
-- Record candidate, rule, verdict and consumer effect using [replay examples](references/examples.md#review-replays).
+- Record candidate, rule, verdict and consumer effect using the [replay examples](references/examples.md) for the changed language.
 - Verify the final repaired source. Added guidance or token detection alone is not enforcement proof.
 - After more than one miss, examine the enforcement mechanism instead of expanding a symptom list. When a build check can detect the defect class, add one, such as an ArchUnit or Scalafix rule.
