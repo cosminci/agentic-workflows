@@ -95,6 +95,6 @@ Use execution's fallback when mandatory review is unavailable or prohibited.
 - Open the failed gate across the affected design and consumers, not only the reported example.
 - Identify the cause: unclear ownership/rule, missing source examination, weak evidence or premature closure.
 - For a changed review rule, independently replay the missed case and a valid control.
-- Record candidate, rule, verdict and consumer effect using [replay examples](references/examples.md#review-replays).
+- Record candidate, rule, verdict and consumer effect using the [replay examples](references/examples.md) for the changed language.
 - Verify the final repaired source. Added guidance or token detection alone is not enforcement proof.
 - After more than one miss, examine the enforcement mechanism instead of expanding a symptom list. When a build check can detect the defect class, add one, such as an ArchUnit or Scalafix rule.

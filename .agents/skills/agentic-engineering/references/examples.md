@@ -2,7 +2,9 @@
 
 These are illustrative cases, not rule definitions. Read only the changed boundary after its owner from [review evidence](quality-gates.md).
 
-## Meaningful intermediates and whitespace
+## Scala
+
+### Meaningful intermediates and whitespace
 
 `findCreationConflict` returns an optional conflict, while `hasCreationConflict` returns a Boolean. `maybeDescription` shows absence.
 
@@ -12,7 +14,7 @@ Use the [named-argument rule](../conventions.md#syntax): `maybeNote = None`, `da
 
 Different `PlantId`/`AlbumId` types show roles without labels. A raw string or list cannot show those roles.
 
-### A bulky constructor argument
+#### A bulky constructor argument
 
 `AcceptedIntent` expanded across lines because metadata contained a refinement and an additional constructor.
 
@@ -55,7 +57,7 @@ For Typelevel, `albums.find(albumId).map(renderAlbum)` gives one effect and a pu
 
 Under the [Typelevel profile](../profiles/typelevel.md), scala3future can require `traverse_ { item => ... }` rather than colon syntax.
 
-## Cohesive APIs and states
+### Cohesive APIs and states
 
 The album's deciding usecase puts its start spread first during aggregate construction. A consumer uses this domain-valid port guarantee without duplicate validation.
 
@@ -100,7 +102,7 @@ object UserRepository:
 
 This direct-style example keeps the full implementation name, factory and results together. A Typelevel variant uses its profile's effects.
 
-## Library integration
+### Library integration
 
 In http4s/Circe/Iron, use middleware for shared HTTP concerns and declarative decoding/refinement integration for representation conversion.
 
@@ -108,7 +110,7 @@ When its quantity model gives the necessary units, use Squants.
 
 The [library policy](../principles.md#libraries-and-tooling) determines whether custom conversion has a necessary role.
 
-## Intelligible table scenarios
+### Intelligible table scenarios
 
 `s"should return ${WateringAttention.Current} ..."` uses the domain variant to prevent stale wording after a rename.
 
@@ -136,7 +138,7 @@ scenarios.foreach { case Scenario(attention, expectsWarning) =>
 
 `(true, false, true)` and a named-tuple annotation do not show the construction roles that `Scenario` names here.
 
-### Builder, substitutes and Refs
+#### Builder, substitutes and Refs
 
 ```scala
 test("should remove the marked photo and its original"):
@@ -194,7 +196,7 @@ private def buildReconciler(
 
 A controlled pause or repeated-call scenario can make an effectful substitute necessary.
 
-### Named setup controls
+#### Named setup controls
 
 `(Deferred[IO, Unit], Deferred[IO, Unit]).flatMapN: (entered, release) =>` makes the reader match each allocation to its role by position.
 
@@ -215,18 +217,43 @@ yield assertEquals(actualResult, expectedResult)
 
 For checked values versus underlying expected catalogs, use [refinement conventions](../conventions.md#codecs-and-refinements).
 
-## Strategic contracts
+### Scala review replays
 
-These cases illustrate [protocol ownership](../context.md#contracts-are-protocols).
+Use [the review procedure](../reviewer.md#reported-misses) to run these cases. Reject code that matches a row in Don't. Accept code that matches a row in Do.
 
-The Audiobookshelf OpenAPI defines `GET /api/audiobooks` and its JSON/SSE `Accept` selection. It includes payloads, `subscribed`/`changed` framing and reconnect/read guarantees.
+#### Don't
 
-A consumed-protocol table can give endpoints, exchanged data and handoff. Its facts must come from the actual producer and consumer.
+| Don't | Rule and effect |
+| --- | --- |
+| `request(Method.PUT)` constructs an HTTP request that `app.run(...)` sends | [CV-01](../conventions.md#cv-01-method-and-value-names): the helper name does not distinguish construction from sending. |
+| `connectedRequest` constructs a request with connection headers | [CV-01](../conventions.md#cv-01-method-and-value-names): `buildRequestWithConnectionHeaders` describes construction and the added headers. |
+| `selection` serializes a selection payload to JSON | [CV-01](../conventions.md#cv-01-method-and-value-names): `encodeSelection` names the operation and follows `encodeGrant`. |
+| `recordCalls` reads calls from a log | [CV-01](../conventions.md#cv-01-method-and-value-names): `readRecordedCalls` distinguishes a read from a write. |
+| A usecase calls a private object to select a business fallback | [CV-20](../conventions.md#cv-20-business-module-boundary): the object makes a business decision and the caller cannot substitute it. |
+| A new injected trait wraps the same fallback with no separate responsibility | [CV-20](../conventions.md#cv-20-business-module-boundary): the trait adds a dependency without an independent responsibility. |
+| In direct style, a single operation uses an Either wrap and immediate unwrap | There is no dependent composition. The public ADT gives the outcome. |
+| `AcceptedIntent(candidate, ImportReadyMetadata(metadata.refineUnsafe[Valid]), None, None, measurements, None)` | Named arguments and bulky operands: absent fields are ambiguous and one nested value needlessly expands the constructor. |
+| A pattern-match branch binds a case-class or enum value and accesses all its fields | Destructuring: the branch conceals its consumed facts behind field access. Bind the fields in the pattern. |
+| Mixed generators and pure bindings have a demonstrated same-level reason but no scoped approval | The design reason does not approve the sequencing exception. |
+| Manual JSON/refinement plumbing duplicates available library integration | Redundant mechanics add maintenance and error-handling paths. |
 
-An `EventsApi.scala` link gives no protocol contract. A WebSocket contract is incorrect when the service emits SSE.
+#### Do
 
+| Do | Rule and effect |
+| --- | --- |
+| `buildRequest(Method.PUT)` constructs an HTTP request that `app.run(...)` sends | [CV-01](../conventions.md#cv-01-method-and-value-names): the caller can distinguish construction from execution. |
+| `def request: Request[IO] = savedRequest` exposes a stored request | [CV-01](../conventions.md#cv-01-method-and-value-names): the property name describes the fact it exposes. |
+| `recordCalls` appends calls to a log | [CV-01](../conventions.md#cv-01-method-and-value-names): the method records new calls. |
+| A usecase selects its business fallback in a private method on its implementation | [CV-20](../conventions.md#cv-20-business-module-boundary): the decision stays with its owner and the test verifies the usecase outcome. |
+| A usecase companion defines result types and a factory that constructs the usecase | [CV-20](../conventions.md#cv-20-business-module-boundary): the companion defines results and constructs the instance without making business decisions. |
+| Dependent direct-style steps use Either with lazy adjacent compensation | Sequencing is linear with explicit primary and compensation failures. |
+| Named `readyMetadata` and named absent fields in a compact `AcceptedIntent` call | The full refined metadata and intent are clear. Each absent field has a role. |
+| A pattern-match branch destructures and uses all fields | The branch gives its consumed facts names in the pattern. |
+| Mixed generators and pure bindings have a demonstrated same-level reason and scoped maintainer approval | The approved exception keeps necessary data preparation without a new service or effect-lifted pure helper. |
 
-## Frontend behavior
+## SolidJS / TypeScript
+
+### Frontend behavior
 
 A disabled Save control gives its reason through `aria-describedby` from the same predicate. Duplicate predicates can give a reason inconsistent with disabling.
 
@@ -240,37 +267,38 @@ A toolbar groups related thin-stroke actions. Each action has hover text and an 
 
 `/* v8 ignore next */` is an example directive, not proof that its branch is unreachable.
 
-## Review replays
+## Language-neutral
+
+### Strategic contracts
+
+These cases illustrate [protocol ownership](../context.md#contracts-are-protocols).
+
+The Audiobookshelf OpenAPI defines `GET /api/audiobooks` and its JSON/SSE `Accept` selection. It includes payloads, `subscribed`/`changed` framing and reconnect/read guarantees.
+
+A consumed-protocol table can give endpoints, exchanged data and handoff. Its facts must come from the actual producer and consumer.
+
+An `EventsApi.scala` link gives no protocol contract. A WebSocket contract is incorrect when the service emits SSE.
+
+### Review replays
 
 Use [the review procedure](../reviewer.md#reported-misses) to run these cases. Reject code that matches a row in Don't. Accept code that matches a row in Do.
 
-### Don't
+#### Don't
 
 | Don't | Rule and effect |
 | --- | --- |
-| `request(Method.PUT)` constructs an HTTP request that `app.run(...)` sends | [CV-01](../conventions.md#cv-01-method-and-value-names): the helper name does not distinguish construction from sending. |
-| `connectedRequest` constructs a request with connection headers | [CV-01](../conventions.md#cv-01-method-and-value-names): `buildRequestWithConnectionHeaders` describes construction and the added headers. |
-| `selection` serializes a selection payload to JSON | [CV-01](../conventions.md#cv-01-method-and-value-names): `encodeSelection` names the operation and follows `encodeGrant`. |
-| `recordCalls` reads calls from a log | [CV-01](../conventions.md#cv-01-method-and-value-names): `readRecordedCalls` distinguishes a read from a write. |
 | A new endpoint rereads/normalizes data from a prepared result | Continuity: two acquisition/normalization owners can disagree. |
 | One client contains independently variable book-search and exact-lookup rules | Independent policies change together without necessity. |
 | Thin book-search/exact-lookup wrappers delegate those policies to that client | Wrappers do not change ownership. The same coupling stays. |
-| A usecase calls a private object to select a business fallback | [CV-20](../conventions.md#cv-20-business-module-boundary): the object makes a business decision and the caller cannot substitute it. |
-| A new injected trait wraps the same fallback with no separate responsibility | [CV-20](../conventions.md#cv-20-business-module-boundary): the trait adds a dependency without an independent responsibility. |
 | An additional adapter only coordinates injected application ports and claims a seam suite | Internal collaboration is an application operation, not an external seam. |
 | A database adapter selects the user's eligible chapter or business fallback before a write | Usecase ownership: storage mechanics select business policy. |
 | Unrelated flows use mode flags or optional aggregate fields | Cohesion/valid states: the model conceals dependencies and invalid combinations. |
 | A per-item operation receives unnecessary batch/scope | Caller-shaped API: no consumed fact or decision makes global work necessary. |
-| In direct style, a single operation uses an Either wrap and immediate unwrap | There is no dependent composition. The public ADT gives the outcome. |
-| `AcceptedIntent(candidate, ImportReadyMetadata(metadata.refineUnsafe[Valid]), None, None, measurements, None)` | Named arguments and bulky operands: absent fields are ambiguous and one nested value needlessly expands the constructor. |
 | A trait gives primitive operations and a workflow that calls them | API cohesion: orchestration and its building blocks are not sibling operations. |
 | A new near-duplicate API accepts a variant that the previous contract cannot express | Contract evolution: overlapping paths can diverge. Examine the original API with its callers. |
 | A shallow method takes many parameters | Find the missing responsibility split. A wrapper or parameter bag does not correct decomposition. |
-| A pattern-match branch binds a case-class or enum value and accesses all its fields | Destructuring: the branch conceals its consumed facts behind field access. Bind the fields in the pattern. |
 | A pass-through helper conceals the same wide call as a claimed design repair | Parameter relocation keeps the demonstrated defect. |
-| Mixed generators and pure bindings have a demonstrated same-level reason but no scoped approval | The design reason does not approve the sequencing exception. |
 | A home-NAS deployment adds coordination without a supported requirement | The operating cost has no necessary guarantee. |
-| Manual JSON/refinement plumbing duplicates available library integration | Redundant mechanics add maintenance and error-handling paths. |
 | A repair adds a status flag for two mutable copies of one fact | Competing authorities stay, with more possible invalid states. |
 | Usecases and adapters log the same business outcome | Two owners log one outcome. A log-format change does not fix it. |
 | Source-accurate acceptance checklist recast as design prose | Living-doc altitude: feature walkthroughs are not strategic system context. |
@@ -285,26 +313,17 @@ Use [the review procedure](../reviewer.md#reported-misses) to run these cases. R
 | A project design doc says “Use clean architecture” without a project constraint or decision | A general aspiration does not change a concrete reader decision. |
 | A short spec has no failure outcome or enforcing owner | Signal is not word count. The necessary contract is not full. |
 
-### Do
+#### Do
 
 | Do | Rule and effect |
 | --- | --- |
-| `buildRequest(Method.PUT)` constructs an HTTP request that `app.run(...)` sends | [CV-01](../conventions.md#cv-01-method-and-value-names): the caller can distinguish construction from execution. |
-| `def request: Request[IO] = savedRequest` exposes a stored request | [CV-01](../conventions.md#cv-01-method-and-value-names): the property name describes the fact it exposes. |
-| `recordCalls` appends calls to a log | [CV-01](../conventions.md#cv-01-method-and-value-names): the method records new calls. |
 | Two consumers project necessary facts from one sufficient prepared snapshot | Shared knowledge keeps one authority. A new caller is not sufficient for a layer. |
 | Different ports contain independently variable external search and exact lookup | Different responsibilities and failure contracts stay local. |
-| A usecase selects its business fallback in a private method on its implementation | [CV-20](../conventions.md#cv-20-business-module-boundary): the decision stays with its owner and the test verifies the usecase outcome. |
-| A usecase companion defines result types and a factory that constructs the usecase | [CV-20](../conventions.md#cv-20-business-module-boundary): the companion defines results and constructs the instance without making business decisions. |
 | An adapter makes multiple external calls for one port | Fetch/decode/snapshot assembly stays at the supplying boundary. |
 | A database adapter validates stored representation and atomically writes the supplied decision | Representation integrity and persistence stay at the boundary. Selection stays in the usecase. |
-| Dependent direct-style steps use Either with lazy adjacent compensation | Sequencing is linear with explicit primary and compensation failures. |
-| Named `readyMetadata` and named absent fields in a compact `AcceptedIntent` call | The full refined metadata and intent are clear. Each absent field has a role. |
 | A large cohesive unit has same-level statements and a recorded reason | The reviewer examines approximate size without an automatic exception. |
 | A cohesive trait gives complementary same-level operations to an injected caller | Composition keeps a small vocabulary without artificial layers or one-method traits. |
 | A contract changes with its callers and keeps necessary guarantees | The building block changes without additional competing APIs. |
-| A pattern-match branch destructures and uses all fields | The branch gives its consumed facts names in the pattern. |
-| Mixed generators and pure bindings have a demonstrated same-level reason and scoped maintainer approval | The approved exception keeps necessary data preparation without a new service or effect-lifted pure helper. |
 | Indexes agree with observed joins/filters/order, plan evidence and acceptable write costs | Query mechanics serve the lifecycle without speculative machinery. |
 | A repair removes duplicate state at its owner with tests for caller invariants | The repair removes the cause without a new guard around it. |
 | A usecase logs its business result with different owners for transport and startup diagnostics | Effect categories have owners at the necessary abstraction levels. |

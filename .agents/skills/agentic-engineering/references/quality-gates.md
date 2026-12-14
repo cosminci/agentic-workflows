@@ -57,6 +57,6 @@ For Scala, use the [two convention passes](../reviewer.md#scala-convention-passe
 
 ## Replay evidence
 
-Use the [worked cases](examples.md#review-replays) for the applicable failure class, not as the scope limit.
+Use the [worked cases](examples.md) for the changed language and failure class, not as the scope limit.
 
 For a reported miss, use [repair verification](../reviewer.md#reported-misses). Added text or a matching token alone does not demonstrate changed behavior.

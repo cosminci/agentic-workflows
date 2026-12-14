@@ -161,6 +161,7 @@ Use these refinements with the [engineering foundations](foundations.md), which 
 - Use usecase scenarios for business behavior with valid inputs.
 - Include only the owning trait's observable contract in its suite. Delete suites for private helpers, codecs and domain types, and cover their behavior through the owning trait's suite.
 - Substitute all business collaborators and other usecases. Delete cases and assertions whose expected value follows from a substitute's reply instead of the trait's decision.
+- When you delete a case, find the production handler it covered. Delete the handler too when no live dependency result reaches it.
 - Give scenario names from acceptance criteria. The cases must tell a reader the owner's behavior without implementation knowledge.
 - For a different valid usecase or guarantee, keep the regression in its own case.
 - Put other regression proof in the baseline owning scenario.
