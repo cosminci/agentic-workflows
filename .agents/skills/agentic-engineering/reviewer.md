@@ -57,7 +57,7 @@ The command checks the selected reviewer's approval and its commit, not the qual
 - For exceptions, record the rule owner's required evidence and approval.
 - Fail review if a change clears the signal without a cause-based repair or a rule-owner-approved exception.
 - Record every acceptance criterion and edge case with a named scenario and test evidence at its enforcing boundary.
-- For each guarantee affected by a test refactor, name the assertion that still proves it and the bug it catches.
+- For each case or assertion that a test refactor deletes or renames against the base, name the case and assertion that still prove its guarantee and the bug they catch, or record approval to drop the guarantee.
 - When a spec is warranted, examine `proposal.md` through the spec evidence rows, including design evolution and supporting decisions.
 - Examine source, diagrams and tables together for contradictory facts or duplicated ownership.
 - Examine writing through its own source and dictionary, not wrapping results alone.

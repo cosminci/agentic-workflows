@@ -136,15 +136,60 @@ scenarios.foreach { case Scenario(attention, expectsWarning) =>
 
 `(true, false, true)` and a named-tuple annotation do not show the construction roles that `Scenario` names here.
 
-Give fixed responses directly: `buildX(response = scenarioResponse)`.
+### Builder, substitutes and Refs
 
-For call/effect assertions, add Refs: `buildX(refs, response = scenarioResponse)`.
+```scala
+test("should remove the photo's metadata and content"):
+  val refs       = Refs()
+  val reconciler = buildReconciler(refs, pending = Map(plantId -> Vector(photoId)))
 
-The builder returns only the component. Each scenario contains its local facts and full expected outcome.
+  for
+    result          <- reconciler.reconcile(plantId)
+    metadataDeletes <- refs.metadataDeletes.get
+    contentDeletes  <- refs.contentDeletes.get
+  yield
+    assertEquals(result, ReconcileResult.Removed(Vector(photoId)))
+    assertEquals(metadataDeletes, Vector(photoId))
+    assertEquals(contentDeletes, Vector(photoId))
 
-`buildX(find = id => arrangedAlbums.get(id))` can recreate repository behavior.
+test("should keep the content when removing the metadata fails"):
+  val refs    = Refs()
+  val failure = RuntimeException("store down")
+  val reconciler = buildReconciler(
+    refs,
+    pending = Map(plantId -> Vector(photoId)),
+    metadataDelete = DeleteResult.Failed(failure)
+  )
 
-Use `buildX(findResult = arrangedResult)`. Record the requested ID in Refs.
+  for
+    result         <- reconciler.reconcile(plantId)
+    contentDeletes <- refs.contentDeletes.get
+  yield
+    assertEquals(result, ReconcileResult.Failed(photoId, failure))
+    assertEquals(contentDeletes, Vector.empty)
+
+final private case class Refs():
+  val metadataDeletes: Ref[IO, Vector[PhotoId]] = Ref.unsafe(Vector.empty)
+  val contentDeletes: Ref[IO, Vector[PhotoId]]  = Ref.unsafe(Vector.empty)
+
+private def buildReconciler(
+    refs: Refs,
+    pending: Map[PlantId, Vector[PhotoId]],
+    metadataDelete: DeleteResult = DeleteResult.Deleted
+): PhotoReconciler =
+  val metadata = new PhotoMetadata:
+    def pendingRemovals(plant: PlantId) = pending.getOrElse(plant, fail(s"unexpected plant $plant")).pure[IO]
+    def delete(photo: PhotoId)          = refs.metadataDeletes.update(_ :+ photo).as(metadataDelete)
+  val content = new PhotoContent:
+    def delete(photo: PhotoId) = refs.contentDeletes.update(_ :+ photo).as(DeleteResult.Deleted)
+  PhotoReconciler(metadata, content)
+```
+
+- `pending` is keyed by plant and fails on a miss. No Refs field records that read.
+
+- `metadataDelete` is a plain `DeleteResult`. No case raises, waits or defers in it.
+
+- The failure case asserts `contentDeletes` is empty. That proves metadata is removed first.
 
 A controlled pause or repeated-call scenario can make an effectful substitute necessary.
 
@@ -229,8 +274,6 @@ Use [the review procedure](../reviewer.md#reported-misses) to run these candidat
 | A formatter accepts a nested expected result and assertion across a screen | Discuss | Examine construction for a different responsibility or unclear operands in the full outcome. |
 | `AcceptedIntent(candidate, ImportReadyMetadata(metadata.refineUnsafe[Valid]), None, None, measurements, None)` | Block | Named arguments and bulky operands: absent fields are ambiguous and one nested value needlessly expands the constructor. |
 | Named `readyMetadata` and named absent fields in a compact `AcceptedIntent` call | Pass | The full refined metadata and intent are clear. Each absent field has a role. |
-| Setup returns `(owner, input, release, expected)` or unlabeled multi-field rows | Block | Semantic setup: a reader must read machinery and assertions for fixture roles. |
-| Named local inputs/expectations, named controls and a builder that returns only the owner | Pass | Setup roles are clear in the scenario, without a fixture bundle. |
 | A large cohesive unit has same-level statements and a recorded reason | Pass | The reviewer examines approximate size without an automatic exception. |
 | A trait gives primitive operations and a workflow that calls them | Block | API cohesion: orchestration and its building blocks are not sibling operations. |
 | A cohesive trait gives complementary same-level operations to an injected caller | Pass | Composition keeps a small vocabulary without artificial layers or one-method traits. |
@@ -240,21 +283,11 @@ Use [the review procedure](../reviewer.md#reported-misses) to run these candidat
 | A comprehension step hides parsing and validation of an external response | Discuss | Examine who owns rejection and what the caller sees. Moving the code to a helper does not settle either question. |
 | A pattern-match branch binds a case-class or enum value and accesses all its fields | Block | Destructuring: the branch conceals its consumed facts behind field access. Bind the fields in the pattern. |
 | A pattern-match branch destructures and uses all fields | Pass | The branch gives its consumed facts names in the pattern. |
-| A 40-line module has an 80-line suite | Pass on size | The suite meets the [limit](../foundations.md#7-keeping-complexity-in-check). |
-| A 40-line module has an 81-line suite without an exception | Block | The suite exceeds the limit. |
-| A suite uses the real planner and repeats its policy cases | Block | Test isolation: the planner is a separate dependency that the suite can substitute. |
-| An oversized suite substitutes the planner and needs all its cases to prove the module's decisions, failures and cancellation | Pass with approval | A [justified exception](../principles.md#test-suite-size) keeps necessary tests. |
 | A pass-through helper conceals the same wide call as a claimed design repair | Block | Parameter relocation keeps the demonstrated defect. |
 | Naming two large assertion operands makes the full outcome harder to compare | Discuss | Compare both forms. If the clearer form needs a gate exclusion, record why and get scoped approval. |
 | Mixed generators and pure bindings have a demonstrated same-level reason but no scoped approval | Block | The design reason does not approve the sequencing exception. |
 | Mixed generators and pure bindings have a demonstrated same-level reason and scoped maintainer approval | Pass | The approved exception keeps necessary data preparation without a new service or effect-lifted pure helper. |
 | Nested comprehensions mix acquisition, business selection and external encoding | Discuss | Examine ownership and conceptual depth. Less indentation does not correct a mixed-responsibility defect. |
-| Fixed mock responses use lambdas that rebuild dependency results from recorded input | Block | Test design: response selection and observation are mixed. The caller's suite includes dependency behavior. |
-| Fixed mock values use Refs only for requested input/effects | Pass | Dependency responses and explicit observations stay independent. |
-| An effectful substitute waits on a scenario release control and returns a fixed value | Pass | The scenario shows the owner's cancellation/order guarantee without dependency policy. |
-| A new suite has a domain type or result enum as its owner | Block | Types have no behavior suite. Usecase/port traits have behavior proof. |
-| One usecase trait has two suites divided by feature history | Block | Contract proof is fragmented. Merge scenarios into the trait's single suite. |
-| One owning trait suite includes all its acceptance behaviors | Pass | A reader gets one coherent contract with substituted collaborators. |
 | A home-NAS deployment adds coordination without a supported requirement | Block | The operating cost has no necessary guarantee. |
 | Manual JSON/refinement plumbing duplicates available library integration | Block | Redundant mechanics add maintenance and error-handling paths. |
 | An index has no access pattern or plan, and redundant stored state stays | Discuss | Examine schema ownership and query cost. Index count does not show optimal design. |

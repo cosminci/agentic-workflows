@@ -30,7 +30,7 @@ For Scala, use the [two convention passes](../reviewer.md#scala-convention-passe
 | [Modules and results](../conventions.md#modules-and-results) | Trait/factory/implementation/result declarations and operation outcome distinctions. Trace object helpers, including private helpers, from their callers to find who makes each business decision and which dependencies the caller can substitute. |
 | [Sequencing](../conventions.md#sequencing) | Gate results and uncovered cases in changed comprehensions. Examine dependency order and abstraction levels. Record the reason and scoped approval for kept mixed bindings. |
 | [Codecs and refinements](../conventions.md#codecs-and-refinements) | Declarations, callers, consumers, explicit/implicit construction sites, safety proof and suppressions. |
-| [Suites and assertions](../conventions.md#suites-and-assertions) | Existing scenario changes, setups, builder returns, Refs, resource controls, table rows, full expected results and suite owner. |
+| [Suites and assertions](../conventions.md#suites-and-assertions) | Cases and assertions deleted or renamed against the base, first case, `buildX` parameters, substitute bodies and map misses, `Refs` fields and their assertions, setup tuples, resource controls, table rows, full expected results and suite owner. |
 | Selected [direct-style](../profiles/direct-style.md) or [Typelevel](../profiles/typelevel.md) profile | Runtime/effect declarations, result composition, imports, logging/metrics and profile exceptions in changed source. |
 | Applicable [local contract](local-contracts.md) | Application-specific result, operational, tooling, generated-artifact and UI constraints. |
 

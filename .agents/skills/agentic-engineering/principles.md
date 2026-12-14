@@ -155,12 +155,12 @@ Use these refinements with the [engineering foundations](foundations.md), which 
 
 ## Tests
 
-- Give each backend usecase or port trait one owning suite.
+- Give each backend usecase or port trait exactly one suite, and each suite exactly one trait. A port's seam integration suite is that port's one suite.
 - Get maintainer approval for more suite owners.
 - Use [foundation 2](foundations.md#2-domain-driven-design) for domain-type proof boundaries.
 - Use usecase scenarios for business behavior with valid inputs.
-- Include only the owning trait's observable contract in its suite.
-- Substitute all business collaborators and other usecases.
+- Include only the owning trait's observable contract in its suite. Delete suites for private helpers, codecs and domain types, and cover their behavior through the owning trait's suite.
+- Substitute all business collaborators and other usecases. Delete cases and assertions whose expected value follows from a substitute's reply instead of the trait's decision.
 - Give scenario names from acceptance criteria. The cases must tell a reader the owner's behavior without implementation knowledge.
 - For a different valid usecase or guarantee, keep the regression in its own case.
 - Put other regression proof in the baseline owning scenario.
@@ -221,4 +221,4 @@ Count lines the same way in the suite and its production module. If the suite ex
 - Tests check low-level details outside the module's contract or repeat checks for guarantees from libraries and other dependencies.
 - Fixtures grow because the module takes inputs it does not use or returns the same facts twice.
 
-Preserve contract coverage. For an exception, record why the suite needs to be larger and get [scoped maintainer approval](executor.md#approvals-and-delivery).
+Preserve contract coverage. Do not split a suite or move its cases to another suite to meet the limit. For an exception, record why the suite needs to be larger and get [scoped maintainer approval](executor.md#approvals-and-delivery).
