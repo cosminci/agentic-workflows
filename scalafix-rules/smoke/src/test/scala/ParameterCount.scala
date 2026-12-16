@@ -49,4 +49,5 @@ object ParameterCount:
   def async[F[_]: cats.effect.Async](a: Int, b: Int, c: Int, d: Int, e: Int): Int = a
   def sync[F[_]: cats.effect.Sync](a: Int, b: Int, c: Int, d: Int, e: Int): Int = a
   def cancel[F[_]: cats.effect.MonadCancelThrow](a: Int, b: Int, c: Int, d: Int, e: Int): Int = a
+  def kernelCancel[F[_]: cats.effect.kernel.MonadCancelThrow](a: Int, b: Int, c: Int, d: Int, e: Int): Int = a
   def throwing[F[_]: cats.MonadThrow](a: Int, b: Int, c: Int, d: Int, e: Int): Int = a

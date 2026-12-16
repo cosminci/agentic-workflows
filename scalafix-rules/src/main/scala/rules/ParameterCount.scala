@@ -21,6 +21,7 @@ final class ParameterCount(additionalCapabilities: Set[String]) extends Semantic
     "cats/package.MonadThrow#",
     "cats/effect/package.Async#", "cats/effect/package.Sync#", "cats/effect/package.Concurrent#",
     "cats/effect/package.Temporal#", "cats/effect/package.MonadCancelThrow#",
+    "cats/effect/kernel/package.MonadCancelThrow#",
     "cats/ApplicativeError#", "cats/Parallel#", "cats/Show#", "cats/kernel/Hash#",
     "cats/effect/kernel/GenSpawn#", "cats/effect/std/Console#", "cats/effect/std/Random#", "cats/effect/std/UUIDGen#",
     "fs2/io/file/Files#", "fs2/io/net/Network#", "fs2/io/process/Processes#", "fs2/compression/Compression#",
