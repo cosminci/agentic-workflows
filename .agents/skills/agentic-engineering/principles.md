@@ -165,6 +165,8 @@ Use these refinements with the [engineering foundations](foundations.md), which 
 - Give scenario names from acceptance criteria. The cases must tell a reader the owner's behavior without implementation knowledge.
 - For a different valid usecase or guarantee, keep the regression in its own case.
 - Put other regression proof in the baseline owning scenario.
+- For migrations and compatibility changes, you can use differential tests with a reference implementation that has the required behavior. Use the same inputs and initial state for both implementations.
+- In differential tests, compare only the observable behavior that must stay the same. Use the smallest reproduction of each confirmed defect for regression proof in the owning suite.
 - Use [suite conventions](conventions.md#suites-and-assertions) for builders, substitutes and observations.
 - Use the enforcing boundary for concurrency, cancellation and resource tests.
 - Use concurrent real-adapter scenarios for state-dependent port guarantees.
