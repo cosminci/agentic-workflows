@@ -8,7 +8,16 @@ Each rule has its own file in the top-level [`rules` package](src/main/scala/rul
 
 In `0.9.0`, direct references to `agentic.*` rule classes must change to `rules.*`. Short rule names, configuration keys, and lint behavior are unchanged.
 
-Semantic rules require SemanticDB. Scalafix diagnostics explain what to investigate when a rule fires. See the [Scala 3 fixtures](smoke/src/test/scala) for exact triggers and controls.
+Version `0.11.0` adds the opt-in `ParameterCount` rule. Versions `0.10.0` and `0.10.1` were previews of the metric rules; use `0.11.0` or later instead.
+
+Semantic rules require SemanticDB. Enable it in each Scalafix project:
+
+```scala
+semanticdbEnabled := true
+semanticdbVersion := scalafixSemanticdb.revision
+```
+
+Select `ParameterCount` in `Compile` only. Scalafix diagnostics explain what to investigate when a rule fires. See the [Scala 3 fixtures](smoke/src/test/scala) for exact triggers and controls.
 
 | Rule | Flags |
 | --- | --- |
@@ -23,12 +32,15 @@ Semantic rules require SemanticDB. Scalafix diagnostics explain what to investig
 | `NoPositionalTupleSelectors` | Numeric tuple selectors in inline callbacks, including callbacks returned from blocks |
 | `NoPredefRequire` | Both `Predef.require` overloads, including infix and aliases |
 | `OptionEitherBindingNames` | `Option` without `maybeX`; `Either` without a `Result` suffix |
+| `ParameterCount` | More than five parameters across a method or constructor's parameter lists |
 | `PreferCatsSyntax` | Selected factories and sleep-then-effect sequences |
 | `SimplifiedForYield` | One named generator with no guards or bindings |
 
 ### Boundaries worth keeping
 
 - **Codecs:** Set `owners` or `adapterPackages`; use `sharedOwners` for genuine sharing. Codec subtypes and constructor fields count, not ordinary parameters.
+
+- **Parameters:** Constructor fields count, including case-class and enum-case fields. Context bounds and `using` parameters count unless their resolved type provides a general tool, such as a clock, or type evidence, such as `Ordering[A]`. By-name parameters and transparent aliases, including generic aliases such as `type Id[A] = A`, resolve to their underlying type. Register project-owned types in `ParameterCount.additionalCapabilities` by their full SemanticDB symbols. Do not register business ports, settings, or specific resources such as locks and database connections.
 
 - **Boolean arguments:** `NamedSentinelArguments` checks project methods, factories and constructors by SemanticDB definition, regardless of package. Test needs Compile metadata for calls into production code; see [the smoke build](smoke/build.sbt) for sbt 2 wiring. Named arguments, Boolean variables, tuple literals and single-argument clauses are outside its scope.
 
@@ -58,3 +70,5 @@ Publish releases with sbt `publish` to a Maven-layout directory, then commit the
 To verify a candidate, publish it to a temporary Maven repository and use it in the `smoke` build. Run `Test / scalafix --check` and save its output to `assertions.log`. From `smoke`, run `python3 check_assertion_diagnostics.py assertions.log`. Set `Test / scalafixConfig` to `assertions.conf` and repeat with `--registered` to check the project-specific methods. Scalafix must exit with lint errors in both runs.
 
 For other rule fixtures, set `Test / scalafixConfig` to the corresponding file. With `named-sentinel-arguments.conf`, expect twelve existing sentinel diagnostics and ten Boolean diagnostics. `BooleanOwnership.scala` must report the three project calls on lines 7–9 and leave the library constructor alone. Expect nine diagnostics with `codec.conf`, seven with `either-cond.conf`, three with `simplified-for-yield.conf` and nine with `no-predef-require.conf`. With `option-either-binding-names.conf`, expect fifteen diagnostics in `OptionEitherBindingNames.scala`.
+
+For a metric rule, set `Test / scalafixConfig` to its file, such as `parameter-count.conf`. Run `Test / scalafix --check` and save its output to `metrics.log`. Run `python3 check_metric_diagnostics.py ParameterCount metrics.log` with the rule name to check its exact findings and the nonzero lint result.
