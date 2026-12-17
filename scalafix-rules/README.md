@@ -8,7 +8,7 @@ Each rule has its own file in the top-level [`rules` package](src/main/scala/rul
 
 In `0.9.0`, direct references to `agentic.*` rule classes must change to `rules.*`. Short rule names, configuration keys, and lint behavior are unchanged.
 
-Version `0.11.0` adds the opt-in `ParameterCount` rule. Versions `0.10.0` and `0.10.1` were previews of the metric rules; use `0.11.0` or later instead.
+Version `0.11.0` adds the opt-in `ParameterCount` rule. Version `0.12.0` adds the opt-in `ControlNesting` rule. Versions `0.10.0` and `0.10.1` were previews of the metric rules; use `0.11.0` or later instead.
 
 Semantic rules require SemanticDB. Enable it in each Scalafix project:
 
@@ -17,11 +17,11 @@ semanticdbEnabled := true
 semanticdbVersion := scalafixSemanticdb.revision
 ```
 
-Select `ParameterCount` in `Compile` only. Scalafix diagnostics explain what to investigate when a rule fires. See the [Scala 3 fixtures](smoke/src/test/scala) for exact triggers and controls.
-
+Select `ParameterCount` in `Compile` only. Select `ControlNesting` in both `Compile` and `Test`; it treats each MUnit test body as its own definition. Scalafix diagnostics explain what to investigate when a rule fires. See the [Scala 3 fixtures](smoke/src/test/scala) for exact triggers and controls.
 | Rule | Flags |
 | --- | --- |
 | `AdapterCodecVisibility` | Circe or Tapir codecs exposed outside their owner |
+| `ControlNesting` | Control structures and lambdas nested more than three levels in one definition; `else if` stays flat |
 | `MultilineAssertion` | Multiline calls to selected MUnit and ScalaTest assertions |
 | `MultilineComprehensionStep` | Multiline generators, bindings, or guards |
 | `MultilineEitherCond` | Multiline `Either.cond` calls |
@@ -41,6 +41,8 @@ Select `ParameterCount` in `Compile` only. Scalafix diagnostics explain what to 
 - **Codecs:** Set `owners` or `adapterPackages`; use `sharedOwners` for genuine sharing. Codec subtypes and constructor fields count, not ordinary parameters.
 
 - **Parameters:** Constructor fields count, including case-class and enum-case fields. Context bounds and `using` parameters count unless their resolved type provides a general tool, such as a clock, or type evidence, such as `Ordering[A]`. By-name parameters and transparent aliases, including generic aliases such as `type Id[A] = A`, resolve to their underlying type. Register project-owned types in `ParameterCount.additionalCapabilities` by their full SemanticDB symbols. Do not register business ports, settings, or specific resources such as locks and database connections.
+
+- **Nesting:** A callback adds a level only when its body contains a decision, including a nested callback that adds a level. Callbacks with several statements but no decision stay flat. A single-case partial function or MUnit fixture callback with a refutable pattern, such as `case Some(value) =>`, counts as a decision.
 
 - **Boolean arguments:** `NamedSentinelArguments` checks project methods, factories and constructors by SemanticDB definition, regardless of package. Test needs Compile metadata for calls into production code; see [the smoke build](smoke/build.sbt) for sbt 2 wiring. Named arguments, Boolean variables, tuple literals and single-argument clauses are outside its scope.
 
