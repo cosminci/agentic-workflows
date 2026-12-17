@@ -46,6 +46,8 @@ Select `ParameterCount` in `Compile` only. Select `ControlNesting` and `Cognitiv
 
 - **Cognitive complexity:** A Scala `match` or partial function counts once. A `catch` block counts once regardless of its cases; a pattern or comprehension guard counts as a conditional. A refutable single-case MUnit fixture callback counts as a `match`. Unlike SonarSource, the rule counts only direct self-calls such as `loop(n - 1)` or `this.loop(n - 1)` that SemanticDB resolves to the same method. The call must supply every declared argument list, including any `using` list. The rule does not follow indirect cycles, extension calls, partial applications, or bare references. It does not require `-semanticdb-text`.
 
+  On Scala 3.10, the rule can miss self-calls to methods with backticked names. The compiler and Scalafix use different source ranges for these declarations.
+
 - **Nesting:** A callback adds a level only when its body contains a decision, including a nested callback that adds a level. Callbacks with several statements but no decision stay flat. A single-case partial function or MUnit fixture callback with a refutable pattern, such as `case Some(value) =>`, counts as a decision.
 
 - **Boolean arguments:** `NamedSentinelArguments` checks project methods, factories and constructors by SemanticDB definition, regardless of package. Test needs Compile metadata for calls into production code; see [the smoke build](smoke/build.sbt) for sbt 2 wiring. Named arguments, Boolean variables, tuple literals and single-argument clauses are outside its scope.
