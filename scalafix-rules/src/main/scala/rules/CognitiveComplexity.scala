@@ -72,6 +72,7 @@ final class CognitiveComplexity private (recursion: RecursiveMethods) extends Se
     case call: Term.Apply if !call.fun.is[Term.Apply] &&
         call.fun.symbol.owner.value == "scala/util/boundary." && call.fun.symbol.displayName == "break" =>
       1 + scoreChildren(call, depth)
+    case anonymous: Term.NewAnonymous => anonymous.templ.inits.map(score(_, depth)).sum
     case _: Template => 0
     case _ => scoreChildren(tree, depth)
   }

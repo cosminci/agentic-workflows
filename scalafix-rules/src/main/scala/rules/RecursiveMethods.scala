@@ -118,7 +118,7 @@ private object RecursiveMethods {
           case _ => Receiver.Qualified(None)
         }
         def use(name: Term.Name, method: Method): Use = name.parent match {
-          case Some(infix: Term.ApplyInfix) if infix.op eq name => Use(method, 1, Receiver.Operand)
+          case Some(infix: Term.ApplyInfix) if infix.op eq name => Use(method, appliedClauses(infix, 1), Receiver.Operand)
           case Some(unary: Term.ApplyUnary) if unary.op eq name => Use(method, 0, Receiver.Operand)
           case Some(select: Term.Select) if select.name eq name =>
             Use(method, appliedClauses(select), receiver(select.qual))
@@ -138,7 +138,6 @@ private object RecursiveMethods {
                   if (inArgument || !ranges(bareTarget(name)).exists(deferred))
                     find(name, references).foreach(target => uses += use(name, target))
                 case arguments: Term.ArgClause => arguments.children.foreach(visit(_, inArgument = true))
-                case _: Defn.Val | _: Defn.Var => node.children.foreach(visit(_, inArgument = false))
                 case _ => node.children.foreach(visit(_, inArgument))
               }
               visit(definition.body, inArgument = false)

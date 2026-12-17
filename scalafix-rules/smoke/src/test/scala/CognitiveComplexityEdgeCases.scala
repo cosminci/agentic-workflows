@@ -179,3 +179,54 @@ object CognitiveComplexityEdgeCases:
     if n == 7 then ()
     val deferred: Int ?=> Int = curriedContext(n)
     n
+
+  def contextArgumentBinding(using n: Int): Unit =
+    if n == 0 then () else ()
+    if n == 1 then () else ()
+    if n == 2 then () else ()
+    if n == 3 then () else ()
+    if n == 4 then () else ()
+    if n == 5 then () else ()
+    if n == 6 then () else ()
+    if n == 7 then ()
+    runNow {
+      val result = contextArgumentBinding
+      result
+    }
+
+  def anonymousArgumentComplexity(n: Int): Int =
+    new Box({
+      if n == 0 then () else ()
+      if n == 1 then () else ()
+      if n == 2 then () else ()
+      if n == 3 then () else ()
+      if n == 4 then () else ()
+      if n == 5 then () else ()
+      if n == 6 then () else ()
+      if n == 7 then ()
+      if n == 8 then ()
+      n
+    }) {}.value
+
+  def typedBoundaryBreak(using label: boundary.Label[Int]): Int =
+    if label.hashCode == 0 then () else ()
+    if label.hashCode == 1 then () else ()
+    if label.hashCode == 2 then () else ()
+    if label.hashCode == 3 then () else ()
+    if label.hashCode == 4 then () else ()
+    if label.hashCode == 5 then () else ()
+    if label.hashCode == 6 then () else ()
+    if label.hashCode == 7 then ()
+    boundary.break[Int](1)(using label)
+
+  extension (n: Int)
+    infix def curriedStep(m: Int)(acc: Int): Int =
+      if n == 0 then () else ()
+      if n == 1 then () else ()
+      if n == 2 then () else ()
+      if n == 3 then () else ()
+      if n == 4 then () else ()
+      if n == 5 then () else ()
+      if n == 6 then () else ()
+      if n == 7 then ()
+      (n curriedStep (m - 1))(acc + 1)
