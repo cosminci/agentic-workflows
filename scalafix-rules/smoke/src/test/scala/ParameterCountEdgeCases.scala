@@ -35,3 +35,5 @@ object ParameterCountEdgeCases:
   def typeLambdaCapability[F[_]: [G[_]] =>> cats.MonadError[G, Settings]](a: Int, b: Int, c: Int, d: Int, e: Int): Int = a
   def typeLambdaDependency[F[_]: [G[_]] =>> Port[G]](a: Int, b: Int, c: Int, d: Int, e: Int): Int = a
   trait Port[F[_]]
+  type Ordered[A] = Id[Ordering[A]]
+  def aliasedContextBound[A: Ordered](a: A, b: A, c: A, d: A, e: A): A = a
