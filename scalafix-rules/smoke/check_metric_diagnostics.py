@@ -45,6 +45,8 @@ EXPECTED = {
         ("CognitiveComplexityEdgeCases.scala", 109, "16"),
         ("CognitiveComplexityEdgeCases.scala", 120, "16"),
         ("CognitiveComplexityEdgeCases.scala", 131, "16"),
+        ("CognitiveComplexityEdgeCases.scala", 160, "16"),
+        ("ComplexityLocalReceiver.scala", 5, "16"),
         ("ComplexityPartner.scala", 4, "16"),
         ("ControlNestingEdgeCases.scala", 9, "16"),
         ("MUnitMetricCases.scala", 18, "16"),

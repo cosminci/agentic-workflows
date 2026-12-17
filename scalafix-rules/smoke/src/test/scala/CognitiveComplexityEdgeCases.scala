@@ -140,3 +140,42 @@ object CognitiveComplexityEdgeCases:
         bareCallPartner
 
       def bareCallPartner: Int = bareCall
+
+  object ThisHost:
+    extension (n: Int)
+      def thisReference: Int =
+        if n == 0 then () else ()
+        if n == 1 then () else ()
+        if n == 2 then () else ()
+        if n == 3 then () else ()
+        if n == 4 then () else ()
+        if n == 5 then () else ()
+        if n == 6 then () else ()
+        if n == 7 then ()
+        val reference: Int => Int = this.thisReference
+        reference(n)
+
+  def runNow(body: Int ?=> Unit)(using n: Int): Unit = body
+
+  def contextArgumentRecursion(using n: Int): Unit =
+    if n == 0 then () else ()
+    if n == 1 then () else ()
+    if n == 2 then () else ()
+    if n == 3 then () else ()
+    if n == 4 then () else ()
+    if n == 5 then () else ()
+    if n == 6 then () else ()
+    if n == 7 then ()
+    runNow { contextArgumentRecursion }
+
+  def curriedContext(n: Int)(using Int): Int =
+    if n == 0 then () else ()
+    if n == 1 then () else ()
+    if n == 2 then () else ()
+    if n == 3 then () else ()
+    if n == 4 then () else ()
+    if n == 5 then () else ()
+    if n == 6 then () else ()
+    if n == 7 then ()
+    val deferred: Int ?=> Int = curriedContext(n)
+    n

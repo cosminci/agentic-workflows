@@ -44,7 +44,8 @@ private object RecursiveMethods {
   private object Receiver {
     case object Bare extends Receiver
     case object Operand extends Receiver
-    final case class Qualified(symbol: Option[Symbol]) extends Receiver
+    case object Enclosing extends Receiver
+    final case class Qualified(qualifier: Option[Method]) extends Receiver
   }
   private final case class Use(method: Method, appliedClauses: Int, receiver: Receiver)
   private final case class Body(
@@ -66,9 +67,11 @@ private object RecursiveMethods {
       documents += (SourceKey(sourcePath(doc.uri), doc.text) -> doc)
     }
     val sources = documents.result()
-    val modules = sources.valuesIterator.flatMap(_.symbols).collect {
-      case info if info.kind == SymbolInformation.Kind.OBJECT || info.kind == SymbolInformation.Kind.PACKAGE_OBJECT =>
-        Symbol(info.symbol)
+    val modules = sources.iterator.flatMap { case (source, doc) =>
+      doc.symbols.iterator.collect {
+        case info if info.kind == SymbolInformation.Kind.OBJECT || info.kind == SymbolInformation.Kind.PACKAGE_OBJECT =>
+          method(Symbol(info.symbol), source)
+      }
     }.toSet
     sources.iterator.foldLeft[Either[String, List[Body]]](Right(Nil)) { case (indexed, (source, doc)) =>
       indexed.flatMap(entries => readSource(source, doc, dialect).map(_ ::: entries))
@@ -87,10 +90,11 @@ private object RecursiveMethods {
   }
 
   // A use invokes its target only when it supplies every explicit clause; fewer clauses eta-expand the method.
-  private def invokes(use: Use, callerScope: Option[ExtensionKey], target: Body, modules: Set[Symbol]): Boolean = {
+  private def invokes(use: Use, callerScope: Option[ExtensionKey], target: Body, modules: Set[Method]): Boolean = {
     val receiverSupplied = use.receiver match {
       case Receiver.Operand => true
-      case Receiver.Qualified(qualifier) => !qualifier.exists(symbol => modules(symbol) || symbol.value.endsWith("/"))
+      case Receiver.Enclosing => false
+      case Receiver.Qualified(qualifier) => !qualifier.exists(owner => modules(owner) || owner.symbol.value.endsWith("/"))
       case Receiver.Bare => callerScope.nonEmpty && callerScope == target.extension
     }
     use.appliedClauses >= target.explicitClauses + (if (receiverSupplied) 0 else target.receiverClauses)
@@ -104,20 +108,20 @@ private object RecursiveMethods {
         val definitions = occurrences(doc, SymbolOccurrence.Role.DEFINITION)
         val references = occurrences(doc, SymbolOccurrence.Role.REFERENCE)
         val deferred = deferredReferences(doc, definitions.valuesIterator.map(_.value).toSet)
-        def symbolAt(name: Name, index: Map[Range, Symbol]): Option[Symbol] =
-          ranges(name).iterator.flatMap(index.get).take(1).toList.headOption
         def find(name: Name, index: Map[Range, Symbol]): Option[Method] =
-          symbolAt(name, index).map(symbol => Method(symbol, Option.when(symbol.isLocal)(source)))
-        def qualifier(term: Term): Option[Symbol] = term match {
-          case name: Term.Name => symbolAt(name, references)
-          case select: Term.Select => symbolAt(select.name, references)
-          case _ => None
+          ranges(name).iterator.flatMap(index.get).take(1).toList.headOption.map(method(_, source))
+        // `this` and `super` name the enclosing template, never the receiver of an extension method.
+        def receiver(term: Term): Receiver = term match {
+          case _: Term.This | _: Term.Super => Receiver.Enclosing
+          case name: Term.Name => Receiver.Qualified(find(name, references))
+          case select: Term.Select => Receiver.Qualified(find(select.name, references))
+          case _ => Receiver.Qualified(None)
         }
         def use(name: Term.Name, method: Method): Use = name.parent match {
           case Some(infix: Term.ApplyInfix) if infix.op eq name => Use(method, 1, Receiver.Operand)
           case Some(unary: Term.ApplyUnary) if unary.op eq name => Use(method, 0, Receiver.Operand)
           case Some(select: Term.Select) if select.name eq name =>
-            Use(method, appliedClauses(select), Receiver.Qualified(qualifier(select.qual)))
+            Use(method, appliedClauses(select), receiver(select.qual))
           case _ => Use(method, appliedClauses(name), Receiver.Bare)
         }
         def key(group: Defn.ExtensionGroup): ExtensionKey = ExtensionKey(source, ranges(group).head)
@@ -125,15 +129,19 @@ private object RecursiveMethods {
           case definition: Defn.Def =>
             find(definition.name, definitions).map { method =>
               val uses = List.newBuilder[Use]
-              def visit(node: Tree): Unit = node match {
+              // A context function passed as an argument usually runs at once, like `supervised { loop }`.
+              def visit(node: Tree, inArgument: Boolean): Unit = node match {
                 case _: Defn.Def =>
-                case anonymous: Term.NewAnonymous => anonymous.templ.inits.foreach(visit)
+                case anonymous: Term.NewAnonymous => anonymous.templ.inits.foreach(visit(_, inArgument))
                 case _: Template =>
-                case name: Term.Name if !ranges(bareTarget(name)).exists(deferred) =>
-                  find(name, references).foreach(target => uses += use(name, target))
-                case _ => node.children.foreach(visit)
+                case name: Term.Name =>
+                  if (inArgument || !ranges(bareTarget(name)).exists(deferred))
+                    find(name, references).foreach(target => uses += use(name, target))
+                case arguments: Term.ArgClause => arguments.children.foreach(visit(_, inArgument = true))
+                case _: Defn.Val | _: Defn.Var => node.children.foreach(visit(_, inArgument = false))
+                case _ => node.children.foreach(visit(_, inArgument))
               }
-              visit(definition.body)
+              visit(definition.body, inArgument = false)
               val extension = ownExtension(definition)
               Body(
                 source,
@@ -149,6 +157,8 @@ private object RecursiveMethods {
         }.flatten)
       case error: Parsed.Error => Left(s"CognitiveComplexity could not parse ${doc.uri}: ${error.message}")
     }
+
+  private def method(symbol: Symbol, source: SourceKey): Method = Method(symbol, Option.when(symbol.isLocal)(source))
 
   private def explicitClauses(clauses: List[Term.ParamClause]): Int =
     clauses.count(clause => !clause.mod.exists(mod => mod.is[Mod.Using] || mod.is[Mod.Implicit]))
@@ -226,6 +236,7 @@ private object RecursiveMethods {
   private def bareTarget(term: Term): Term = term.parent match {
     case Some(select: Term.Select) if select.name eq term => bareTarget(select)
     case Some(apply: Term.ApplyType) if apply.fun eq term => bareTarget(apply)
+    case Some(apply: Term.Apply) if apply.fun eq term => bareTarget(apply)
     case _ => term
   }
 }
