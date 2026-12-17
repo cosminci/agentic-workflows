@@ -8,7 +8,7 @@ Each rule has its own file in the top-level [`rules` package](src/main/scala/rul
 
 In `0.9.0`, direct references to `agentic.*` rule classes must change to `rules.*`. Short rule names, configuration keys, and lint behavior are unchanged.
 
-Version `0.11.0` adds the opt-in `ParameterCount` rule. Version `0.12.0` adds the opt-in `ControlNesting` rule. Versions `0.10.0` and `0.10.1` were previews of the metric rules; use `0.11.0` or later instead.
+Version `0.11.0` adds the opt-in `ParameterCount` rule. Version `0.12.0` adds the opt-in `ControlNesting` rule. Version `0.13.0` adds the opt-in `CognitiveComplexity` rule. Versions `0.10.0` and `0.10.1` were previews of the metric rules; use `0.11.0` or later instead.
 
 Semantic rules require SemanticDB. Enable it in each Scalafix project:
 
@@ -17,11 +17,12 @@ semanticdbEnabled := true
 semanticdbVersion := scalafixSemanticdb.revision
 ```
 
-Select `ParameterCount` in `Compile` only. Select `ControlNesting` in both `Compile` and `Test`; it treats each MUnit test body as its own definition. Scalafix diagnostics explain what to investigate when a rule fires. See the [Scala 3 fixtures](smoke/src/test/scala) for exact triggers and controls.
+Select `ParameterCount` in `Compile` only. Select `ControlNesting` and `CognitiveComplexity` in both `Compile` and `Test`; they treat each MUnit test body as its own definition. Scalafix diagnostics explain what to investigate when a rule fires. See the [Scala 3 fixtures](smoke/src/test/scala) for exact triggers and controls.
 
 | Rule | Flags |
 | --- | --- |
 | `AdapterCodecVisibility` | Circe or Tapir codecs exposed outside their owner |
+| `CognitiveComplexity` | Definitions with [SonarSource cognitive complexity](https://www.sonarsource.com/docs/CognitiveComplexity.pdf) above 15 |
 | `ControlNesting` | Control structures and lambdas nested more than three levels in one definition; `else if` stays flat |
 | `MultilineAssertion` | Multiline calls to selected MUnit and ScalaTest assertions |
 | `MultilineComprehensionStep` | Multiline generators, bindings, or guards |
@@ -42,6 +43,8 @@ Select `ParameterCount` in `Compile` only. Select `ControlNesting` in both `Comp
 - **Codecs:** Set `owners` or `adapterPackages`; use `sharedOwners` for genuine sharing. Codec subtypes and constructor fields count, not ordinary parameters.
 
 - **Parameters:** Constructor fields count, including case-class and enum-case fields. Context bounds and `using` parameters count unless their resolved type provides a general tool, such as a clock, or type evidence, such as `Ordering[A]`. By-name parameters and transparent aliases, including generic aliases such as `type Id[A] = A`, resolve to their underlying type. Register project-owned types in `ParameterCount.additionalCapabilities` by their full SemanticDB symbols. Do not register business ports, settings, or specific resources such as locks and database connections.
+
+- **Cognitive complexity:** A Scala `match` or partial function counts once. A `catch` block counts once regardless of its cases; a pattern or comprehension guard counts as a conditional. A refutable single-case MUnit fixture callback counts as a `match`. Add `-semanticdb-text` to the Scala 3 compiler options so the rule can detect recursion across files. Recursion counts when a definition calls itself directly, through other methods or through an anonymous class constructor argument. A call must supply every explicit parameter clause, including the receiver of an extension method called through its module; partial application and method references do not count. The rule does not infer dispatch through overrides or function values.
 
 - **Nesting:** A callback adds a level only when its body contains a decision. Callbacks with several statements but no decision stay flat. A single-case MUnit fixture callback with a refutable pattern, such as `case Some(value) =>`, counts as a decision.
 

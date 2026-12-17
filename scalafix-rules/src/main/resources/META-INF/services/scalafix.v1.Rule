@@ -11,5 +11,6 @@ rules.NoPositionalTupleSelectors
 rules.MultilineAssertion
 rules.NamedSentinelArguments
 rules.AdapterCodecVisibility
+rules.CognitiveComplexity
 rules.ControlNesting
 rules.PreferCatsSyntax
