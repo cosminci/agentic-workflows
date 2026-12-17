@@ -34,6 +34,7 @@ EXPECTED = {
         ("ControlNestingEdgeCases.scala", 13, "4"),
         ("ControlNestingEdgeCases.scala", 36, "4"),
         ("ControlNestingEdgeCases.scala", 53, "4"),
+        ("ControlNestingEdgeCases.scala", 62, "4"),
         ("MUnitMetricCases.scala", 49, "4"),
         ("MUnitMetricCases.scala", 70, "4"),
     ]),
