@@ -23,6 +23,7 @@ EXPECTED = {
         ("ParameterCountEdgeCases.scala", 29, "6"),
         ("ParameterCountEdgeCases.scala", 32, "6"),
         ("ParameterCountEdgeCases.scala", 34, "6"),
+        ("ParameterCountEdgeCases.scala", 36, "6"),
     ]),
     "ControlNesting": Counter([
         ("CognitiveComplexity.scala", 11, "4"),
@@ -31,6 +32,8 @@ EXPECTED = {
         ("ControlNesting.scala", 30, "4"),
         ("ControlNesting.scala", 75, "4"),
         ("ControlNestingEdgeCases.scala", 13, "4"),
+        ("ControlNestingEdgeCases.scala", 36, "4"),
+        ("ControlNestingEdgeCases.scala", 53, "4"),
         ("MUnitMetricCases.scala", 49, "4"),
         ("MUnitMetricCases.scala", 70, "4"),
     ]),

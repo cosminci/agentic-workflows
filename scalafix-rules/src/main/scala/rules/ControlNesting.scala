@@ -19,14 +19,8 @@ final class ControlNesting extends SemanticRule("ControlNesting") {
     case branch: Term.If => checkIf(branch, depth, isElseIf = false)
     case matchTree: Term.Match => enter(matchTree, depth, matchTree.children)
     case matchTree: Term.SelectMatch => enter(matchTree, depth, matchTree.children)
-    case function: Term.Function if containsDecision(function.body) =>
-      enter(function, depth, List(function.body))
-    case function: Term.ContextFunction if containsDecision(function.body) =>
-      enter(function, depth, List(function.body))
-    case function: Term.AnonymousFunction if containsDecision(function.body) =>
-      enter(function, depth, List(function.body))
-    case function: Term.PartialFunction if function.cases.size > 1 || function.cases.exists(c =>
-        c.cond.nonEmpty || containsDecision(c.body)) =>
+    case function @ (_: Term.Function | _: Term.ContextFunction | _: Term.AnonymousFunction |
+        _: Term.PartialFunction) if addsLevel(function) =>
       enter(function, depth, function.children)
     case _: Term.Try | _: Term.TryWithHandler | _: Term.For | _: Term.ForYield | _: Term.While | _: Term.Do =>
       enter(tree, depth, tree.children)
@@ -46,8 +40,20 @@ final class ControlNesting extends SemanticRule("ControlNesting") {
     case _: Defn.Def | _: Defn.Given | _: Defn.GivenAlias | _: Ctor.Secondary | _: Template => false
     case _: Term.If | _: Term.Match | _: Term.SelectMatch | _: Term.Try | _: Term.TryWithHandler |
         _: Term.For | _: Term.ForYield | _: Term.While | _: Term.Do => true
-    case _: Term.Function | _: Term.ContextFunction | _: Term.AnonymousFunction | _: Term.PartialFunction => false
+    case _: Term.Function | _: Term.ContextFunction | _: Term.AnonymousFunction | _: Term.PartialFunction =>
+      addsLevel(tree)
     case _ => tree.children.exists(containsDecision)
+  }
+
+  // A callback adds a level when it decides something itself or wraps a structure that does.
+  private def addsLevel(function: Tree): Boolean = function match {
+    case function: Term.Function => containsDecision(function.body)
+    case function: Term.ContextFunction => containsDecision(function.body)
+    case function: Term.AnonymousFunction => containsDecision(function.body)
+    case partial: Term.PartialFunction =>
+      partial.cases.size > 1 ||
+        partial.cases.exists(c => c.cond.nonEmpty || Patterns.isRefutable(c.pat) || containsDecision(c.body))
+    case _ => false
   }
 
   private def enter(tree: Tree, depth: Int, children: List[Tree])(implicit doc: SemanticDocument): Patch =

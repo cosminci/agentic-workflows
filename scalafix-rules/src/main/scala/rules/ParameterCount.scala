@@ -102,6 +102,7 @@ final class ParameterCount private (additionalCapabilities: Set[String], project
     case capturing: Type.Capturing => recognizedSyntax(capturing.tpe)
     case refinement: Type.Refine => refinement.tpe.exists(recognizedSyntax)
     case alias: Type.BoundsAlias => recognizedSyntax(alias.bounds)
+    case lambda: Type.Lambda => recognizedSyntax(lambda.tpe)
     case ref if ref.productPrefix == "And" =>
       val members = ref.children.collect { case member: Type => member }
       members.nonEmpty && members.forall(recognizedSyntax)
