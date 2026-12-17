@@ -28,3 +28,29 @@ object ControlNestingEdgeCases:
             next
           }.head
     else Nil
+
+  def nestedCallbacks(flag: Boolean, xs: List[Int], ys: List[Int]): List[List[Int]] =
+    if flag then
+      xs.map { x =>
+        ys.map { y =>
+          if x > y then x else y
+        }
+      }
+    else Nil
+
+  def nestedFlatCallbacks(a: Boolean, b: Boolean, xs: List[Int], ys: List[Int]): List[List[Int]] =
+    if a then
+      if b then
+        xs.map { x =>
+          ys.map { y => x + y }
+        }
+      else Nil
+    else Nil
+
+  def refutableCollect(a: Boolean, b: Boolean, c: Boolean, xs: List[Option[Int]]): List[Int] =
+    if a then
+      if b then
+        if c then xs.collect { case Some(v) => v }
+        else Nil
+      else Nil
+    else Nil

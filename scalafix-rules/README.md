@@ -43,7 +43,7 @@ Select `ParameterCount` in `Compile` only. Select `ControlNesting` in both `Comp
 
 - **Parameters:** Constructor fields count, including case-class and enum-case fields. Context bounds and `using` parameters count unless their resolved type provides a general tool, such as a clock, or type evidence, such as `Ordering[A]`. By-name parameters and transparent aliases, including generic aliases such as `type Id[A] = A`, resolve to their underlying type. Register project-owned types in `ParameterCount.additionalCapabilities` by their full SemanticDB symbols. Do not register business ports, settings, or specific resources such as locks and database connections.
 
-- **Nesting:** A callback adds a level only when its body contains a decision. Callbacks with several statements but no decision stay flat. A single-case MUnit fixture callback with a refutable pattern, such as `case Some(value) =>`, counts as a decision.
+- **Nesting:** A callback adds a level only when its body contains a decision, including a nested callback that adds a level. Callbacks with several statements but no decision stay flat. A single-case partial function or MUnit fixture callback with a refutable pattern, such as `case Some(value) =>`, counts as a decision.
 
 - **Boolean arguments:** `NamedSentinelArguments` checks project methods, factories and constructors by SemanticDB definition, regardless of package. Test needs Compile metadata for calls into production code; see [the smoke build](smoke/build.sbt) for sbt 2 wiring. Named arguments, Boolean variables, tuple literals and single-argument clauses are outside its scope.
 
