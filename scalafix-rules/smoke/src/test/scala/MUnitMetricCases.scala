@@ -69,3 +69,15 @@ final class MUnitMetricCases extends munit.FunSuite:
         if value > 1 then
           if value > 2 then ()
   }
+
+  optionFixture.test("refutable fixture callback pattern counts toward complexity") {
+    case Some(n) =>
+      if n == 0 then ()
+      if n == 1 then ()
+      if n == 2 then ()
+      if n == 3 then ()
+      if n == 4 then ()
+      if n == 5 then ()
+      if n == 6 then ()
+      if n == 7 then ()
+  }

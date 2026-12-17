@@ -26,6 +26,8 @@ EXPECTED = {
         ("ParameterCountEdgeCases.scala", 36, "6"),
     ]),
     "ControlNesting": Counter([
+        ("CognitiveComplexity.scala", 11, "4"),
+        ("CognitiveComplexity.scala", 27, "4"),
         ("ControlNesting.scala", 14, "4"),
         ("ControlNesting.scala", 30, "4"),
         ("ControlNesting.scala", 75, "4"),
@@ -35,6 +37,19 @@ EXPECTED = {
         ("ControlNestingEdgeCases.scala", 62, "4"),
         ("MUnitMetricCases.scala", 49, "4"),
         ("MUnitMetricCases.scala", 70, "4"),
+    ]),
+    "CognitiveComplexity": Counter([
+        ("CognitiveComplexity.scala", 20, "16"),
+        ("CognitiveComplexity.scala", 45, "16"),
+        ("CognitiveComplexityEdgeCases.scala", 24, "16"),
+        ("CognitiveComplexityEdgeCases.scala", 61, "16"),
+        ("CognitiveComplexityEdgeCases.scala", 84, "16"),
+        ("CognitiveComplexityEdgeCases.scala", 136, "16"),
+        ("CognitiveComplexityEdgeCases.scala", 150, "16"),
+        ("ControlNestingEdgeCases.scala", 9, "16"),
+        ("MUnitMetricCases.scala", 18, "16"),
+        ("MUnitMetricCases.scala", 52, "16"),
+        ("MUnitMetricCases.scala", 73, "17"),
     ]),
 }
 DIAGNOSTIC = re.compile(r"[/\\]([^/\\]+\.scala):(\d+):\d+: error: \[(\w+)\] [^0-9]*(\d+)")
