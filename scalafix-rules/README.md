@@ -17,7 +17,7 @@ semanticdbEnabled := true
 semanticdbVersion := scalafixSemanticdb.revision
 ```
 
-Select the metric rules in both `Compile` and `Test`. `ControlNesting` and `CognitiveComplexity` treat each MUnit test body as its own definition. A finding is a design signal: each diagnostic names the smells to look for before you consider an exclusion. Scalafix diagnostics explain what to investigate when a rule fires. See the [Scala 3 fixtures](smoke/src/test/scala) for exact triggers and controls.
+Select the metric rules in both `Compile` and `Test`. `ControlNesting` and `CognitiveComplexity` treat each MUnit test body as its own definition. Each diagnostic names the design smells to check before you add an exclusion. See the [Scala 3 fixtures](smoke/src/test/scala) for exact triggers and controls.
 
 | Rule | Flags |
 | --- | --- |
