@@ -23,6 +23,14 @@ EXPECTED = {
         ("ParameterCountEdgeCases.scala", 29, "6"),
         ("ParameterCountEdgeCases.scala", 32, "6"),
     ]),
+    "ControlNesting": Counter([
+        ("ControlNesting.scala", 14, "4"),
+        ("ControlNesting.scala", 30, "4"),
+        ("ControlNesting.scala", 75, "4"),
+        ("ControlNestingEdgeCases.scala", 13, "4"),
+        ("MUnitMetricCases.scala", 49, "4"),
+        ("MUnitMetricCases.scala", 70, "4"),
+    ]),
 }
 DIAGNOSTIC = re.compile(r"[/\\]([^/\\]+\.scala):(\d+):\d+: error: \[(\w+)\] [^0-9]*(\d+)")
 
