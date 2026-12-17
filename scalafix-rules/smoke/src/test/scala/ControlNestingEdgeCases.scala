@@ -54,3 +54,14 @@ object ControlNestingEdgeCases:
         else Nil
       else Nil
     else Nil
+
+  def branchingCallbackAtDepthThree(value: Int): List[Int] =
+    if value > 0 then
+      for n <- List(value) yield
+        n match
+          case 1 => List(n).map { x =>
+            val next = if x > 0 then x + 1 else 0
+            next
+          }.head
+          case _ => n
+    else Nil
