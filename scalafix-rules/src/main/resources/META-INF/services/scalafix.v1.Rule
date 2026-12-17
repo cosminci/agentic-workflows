@@ -1,4 +1,3 @@
-rules.NoDefaultParameters
 rules.MultilineComprehensionStep
 rules.NoMixedForComprehensionBindings
 rules.MultilineEitherCond

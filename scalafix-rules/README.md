@@ -17,7 +17,6 @@ Semantic rules require SemanticDB. Scalafix diagnostics explain what to investig
 | `MultilineComprehensionStep` | Multiline generators, bindings, or guards |
 | `MultilineEitherCond` | Multiline `Either.cond` calls |
 | `NamedSentinelArguments` | Positional Boolean literals, zero, `""`, `None`, `Nil`, `Option.empty`, or `()` in multi-argument project calls; positional `()` in `Either.cond` |
-| `NoDefaultParameters` | Defaults on methods and constructors |
 | `NoMixedForComprehensionBindings` | `=` in a `for` that also uses `<-` |
 | `NoMultilineExpressionsInParentheses` | Multiline expressions or steps inside `()` |
 | `NoPartialCaseClassDestructuring` | Ignored fields in project-owned Scala 3 case-class patterns |
@@ -58,4 +57,4 @@ Publish releases with sbt `publish` to a Maven-layout directory, then commit the
 
 To verify a candidate, publish it to a temporary Maven repository and use it in the `smoke` build. Run `Test / scalafix --check` and save its output to `assertions.log`. From `smoke`, run `python3 check_assertion_diagnostics.py assertions.log`. Set `Test / scalafixConfig` to `assertions.conf` and repeat with `--registered` to check the project-specific methods. Scalafix must exit with lint errors in both runs.
 
-For other rule fixtures, set `Test / scalafixConfig` to the corresponding file. With `named-sentinel-arguments.conf`, expect twelve existing sentinel diagnostics and ten Boolean diagnostics. `BooleanOwnership.scala` must report the three project calls on lines 7–9 and leave the library constructor alone. Expect nine diagnostics with `codec.conf`, seven with `either-cond.conf`, three with `simplified-for-yield.conf` and nine with `no-predef-require.conf`. With `option-either-binding-names.conf`, expect fifteen diagnostics in `OptionEitherBindingNames.scala`. Expect two diagnostics with `Test / scalafix NoDefaultParameters --check`.
+For other rule fixtures, set `Test / scalafixConfig` to the corresponding file. With `named-sentinel-arguments.conf`, expect twelve existing sentinel diagnostics and ten Boolean diagnostics. `BooleanOwnership.scala` must report the three project calls on lines 7–9 and leave the library constructor alone. Expect nine diagnostics with `codec.conf`, seven with `either-cond.conf`, three with `simplified-for-yield.conf` and nine with `no-predef-require.conf`. With `option-either-binding-names.conf`, expect fifteen diagnostics in `OptionEitherBindingNames.scala`.
