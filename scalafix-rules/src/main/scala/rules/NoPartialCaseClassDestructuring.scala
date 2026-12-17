@@ -42,7 +42,7 @@ final class NoPartialCaseClassDestructuring private (projectExtractors: ProjectC
       case p: Pat.ExtractInfix if projectProduct(p.op.symbol) => (p, p.lhs :: p.argClause.values)
     }.collect {
       case (p, fields) if fields.exists(field => !used(field, referenced)) =>
-        DesignSignal.error(p, "Partial pattern depends on field order. Bind the value and read fields by name; preserve pattern tests.")
+        DesignSignal.error(p, "Partial case-class pattern depends on field order. Possible smells: a flat product type without logical groups; an API that asks for more than it needs. Bind the value and read fields by name; keep pattern tests.")
     }.asPatch
 
   private def used(field: Pat, referenced: Symbol => Boolean)(implicit doc: SemanticDocument): Boolean =

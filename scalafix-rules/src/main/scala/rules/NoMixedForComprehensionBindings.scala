@@ -14,7 +14,7 @@ class NoMixedForComprehensionBindings extends SyntacticRule("NoMixedForComprehen
     if (steps.exists(step => step.is[Enumerator.Generator] || step.is[Enumerator.CaseGenerator]))
       steps.collect {
         case binding: Enumerator.Val =>
-          DesignSignal.error(binding, "Look for hidden writes, inline validation, eager error text, or decoding outside the failure path. In tests, keep scenario setup distinct from actions. Preserve effect and failure order; do not mask with .pure.")
+          DesignSignal.error(binding, "Value binding (=) in a comprehension with generators (<-). Possible smells: a side effect hidden in a value binding; pure decisions mixed with effectful work; inline parsing or validation; test setup mixed with actions. Keep effect and failure order; do not hide the binding with .pure.")
       }.asPatch
     else Patch.empty
 }

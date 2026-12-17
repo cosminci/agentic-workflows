@@ -4,8 +4,8 @@ import scala.meta._
 import scalafix.v1._
 
 class OptionEitherBindingNames extends SemanticRule("OptionEitherBindingNames") {
-  private val optionGuidance = "Use maybeX for optional facts. Check that absence is not hiding a failure."
-  private val eitherGuidance = "Use a Result suffix for Either. Use named cases for distinct business outcomes."
+  private val optionGuidance = "Option binding is not named maybeX. Possible smells: a failure hidden as absence; an Option for a required value."
+  private val eitherGuidance = "Either binding has no Result suffix. Possible smells: business outcomes without a named sum type; a technical failure kept out of the effect's error channel."
   override def fix(implicit doc: SemanticDocument): Patch =
     doc.tree.collect {
       case name: Pat.Var => check(name.name)

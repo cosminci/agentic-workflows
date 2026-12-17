@@ -41,7 +41,7 @@ class AdapterCodecVisibility(owners: Set[String], adapterPackages: Set[String], 
   }
 
   private val guidance =
-    "Look for wire formats leaking outside the adapter. Keep codecs private or share them within their consumers' common boundary."
+    "Codec is visible outside its owning adapter. Possible smells: the wire format leaks out of its adapter; a wire DTO used as a domain type. Keep codecs private or share them only in the lowest common package of their consumers."
 
   private def reportable(symbol: Symbol, visibility: Map[Symbol, List[Mod]])(implicit doc: SemanticDocument): Boolean =
     !symbol.isLocal && codec(symbol) && exposed(symbol, visibility)

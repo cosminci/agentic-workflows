@@ -51,3 +51,4 @@ object ParameterCount:
   def cancel[F[_]: cats.effect.MonadCancelThrow](a: Int, b: Int, c: Int, d: Int, e: Int): Int = a
   def kernelCancel[F[_]: cats.effect.kernel.MonadCancelThrow](a: Int, b: Int, c: Int, d: Int, e: Int): Int = a
   def throwing[F[_]: cats.MonadThrow](a: Int, b: Int, c: Int, d: Int, e: Int): Int = a
+  def seven(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int): Int = a

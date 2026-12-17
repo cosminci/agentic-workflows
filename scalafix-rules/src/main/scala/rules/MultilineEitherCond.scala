@@ -10,6 +10,6 @@ final class MultilineEitherCond extends SemanticRule("MultilineEitherCond") {
     doc.tree.collect {
       case call: Term.Apply if DesignSignal.multiline(call) && cond.matches(call.fun.symbol) =>
         DesignSignal.error(call,
-          "Multiline Either.cond: check for repeated validation, combined decisions, or branch work. Preserve branch laziness.")
+          "Multiline Either.cond. Possible smells: validation instead of parsing at the boundary; several decisions in one condition; work inside a branch. Keep the branches lazy.")
     }.asPatch
 }

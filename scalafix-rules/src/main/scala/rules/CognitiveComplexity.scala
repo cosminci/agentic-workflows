@@ -1,10 +1,16 @@
 package rules
 
+import metaconfig.{Configured, Conf}
 import scala.meta._
 import scalafix.v1._
 
-final class CognitiveComplexity extends SemanticRule("CognitiveComplexity") {
-  private val limit = 15
+final class CognitiveComplexity private (limit: Int) extends SemanticRule("CognitiveComplexity") {
+  def this() = this(15)
+
+  override def withConfiguration(config: Configuration): Configured[Rule] =
+    config.conf.getOrElse("CognitiveComplexity")(Conf.Obj(Nil): Conf)
+      .andThen(DesignSignal.limit(_, limit))
+      .map(new CognitiveComplexity(_))
 
   override def fix(implicit doc: SemanticDocument): Patch =
     doc.tree.collect {
@@ -33,7 +39,7 @@ final class CognitiveComplexity extends SemanticRule("CognitiveComplexity") {
 
   private def report(anchor: Tree, total: Int): Patch =
     if (total > limit)
-      DesignSignal.error(anchor, s"Cognitive complexity is $total (maximum $limit). Look for independent decisions in one definition, flag-driven branches, mixed && and || conditions, nested Option or Either checks that combinators can sequence, or one test that covers several scenarios.")
+      DesignSignal.error(anchor, s"Cognitive complexity is $total (maximum $limit). Possible smells: mixed responsibilities; a flag that selects behavior; the types allow invalid states; several test scenarios in one test.")
     else Patch.empty
 
   private def score(tree: Tree, depth: Int)(implicit doc: SemanticDocument): Int = tree match {

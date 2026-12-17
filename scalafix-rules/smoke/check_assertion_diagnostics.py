@@ -6,10 +6,10 @@ import sys
 
 
 MESSAGES = {
-    "assertion": "Multiline assertion: look for setup or actions inside the check. "
-    "Name large operands only when that makes the full outcome clearer.",
-    "exception": "Multiline exception assertion: look for setup that can throw first. "
-    "Prepare inputs outside; check only the operation under test.",
+    "assertion": "Multiline assertion. Possible smells: setup or actions inside the check; an expected value built inside the check; "
+    "several outcomes in one check.",
+    "exception": "Multiline exception assertion. Possible smells: setup that can throw inside the check; "
+    "several operations under test.",
 }
 SUFFIX = " Fix the cause or justify a rule-specific inline exclusion."
 DIAGNOSTIC = re.compile(r"^.*[/\\]([^/\\]+\.scala):(\d+):(\d+): (error): (.*)$")
