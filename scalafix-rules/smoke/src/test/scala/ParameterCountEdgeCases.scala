@@ -30,3 +30,5 @@ object ParameterCountEdgeCases:
   def aliasedArgument(a: Int, b: Int, c: Int, d: Int, e: Int)(using Id[Ordering[Int]]): Int = a
   def nestedAliasArgument(a: Int, b: Int, c: Int, d: Int, e: Int)(using Same[Ordering[Int]]): Int = a
   def aliasedDependency(a: Int, b: Int, c: Int, d: Int, e: Int)(using Id[Settings]): Int = a
+  def crossFileCapabilityAlias(a: Int, b: Int, c: Int, d: Int, e: Int)(using SharedOrdering[Int]): Int = a
+  def crossFileDependencyAlias(a: Int, b: Int, c: Int, d: Int, e: Int)(using SharedSettings): Int = a
