@@ -18,7 +18,6 @@ semanticdbVersion := scalafixSemanticdb.revision
 ```
 
 Select `ParameterCount` in `Compile` only. Select `ControlNesting` in both `Compile` and `Test`; it treats each MUnit test body as its own definition. Scalafix diagnostics explain what to investigate when a rule fires. See the [Scala 3 fixtures](smoke/src/test/scala) for exact triggers and controls.
-
 | Rule | Flags |
 | --- | --- |
 | `AdapterCodecVisibility` | Circe or Tapir codecs exposed outside their owner |
