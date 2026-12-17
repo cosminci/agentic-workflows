@@ -33,7 +33,7 @@ final class CognitiveComplexity extends SemanticRule("CognitiveComplexity") {
 
   private def report(anchor: Tree, total: Int): Patch =
     if (total > limit)
-      DesignSignal.error(anchor, s"Cognitive complexity is $total (maximum $limit). Separate independently changing decisions.")
+      DesignSignal.error(anchor, s"Cognitive complexity is $total (maximum $limit). Look for independent decisions in one definition, flag-driven branches, mixed && and || conditions, nested Option or Either checks that combinators can sequence, or one test that covers several scenarios.")
     else Patch.empty
 
   private def score(tree: Tree, depth: Int)(implicit doc: SemanticDocument): Int = tree match {

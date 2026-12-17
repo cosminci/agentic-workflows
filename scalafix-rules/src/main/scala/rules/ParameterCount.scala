@@ -80,7 +80,7 @@ final class ParameterCount private (additionalCapabilities: Set[String], project
       else clause.values.size
     }.sum + types.flatMap(_.bounds.context).count(tpe => !recognizedSyntax(tpe))
     if (count > limit)
-      DesignSignal.error(name, s"$count parameters (maximum $limit). Check for separate responsibilities or inputs that describe one fact.")
+      DesignSignal.error(name, s"$count parameters (maximum $limit). Look for values that travel together and form a missing type, flags or modes that select behavior, dependencies the owner should hold, or test setup that belongs in a fixture.")
     else Patch.empty
   }
 

@@ -61,6 +61,6 @@ final class ControlNesting extends SemanticRule("ControlNesting") {
 
   private def report(tree: Tree, depth: Int): Patch =
     if (depth == limit + 1)
-      DesignSignal.error(tree, s"Control nesting reaches $depth levels (maximum $limit). Separate the decisions at their owners.")
+      DesignSignal.error(tree, s"Control nesting reaches $depth levels (maximum $limit). Look for a loop or callback body that does a whole job, error handling inside the main path, a match that the matched type should own, or several test scenarios in one body.")
     else Patch.empty
 }
