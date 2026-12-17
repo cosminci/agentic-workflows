@@ -20,18 +20,24 @@ final class CognitiveComplexity private (recursion: RecursiveMethods) extends Se
 
   override def fix(implicit doc: SemanticDocument): Patch =
     doc.tree.collect {
+      case test: Term.Apply if MUnitTestRegistration.body(test).nonEmpty =>
+        val total = score(MUnitTestRegistration.body(test).get, 0)
+        if (total > limit) report(MUnitTestRegistration.name(test), total) else Patch.empty
       case definition: Defn.Def =>
         val base = score(definition.body, 0)
         if (base < limit) Patch.empty
-        else report(definition.name, base + (if (recursion.contains(definition.name.symbol, doc.input)) 1 else 0))
+        else report(definition.name, base + (if (recursion.contains(definition.name, doc.input)) 1 else 0))
       case ctor: Ctor.Secondary => report(ctor.name, scoreChildren(ctor, 0))
       case value: Defn.Val if !hasBodyOwner(value) => report(value.pats.head, score(value.rhs, 0))
       case variable: Defn.Var if !hasBodyOwner(variable) =>
         report(variable.pats.head, score(variable.body, 0))
-      case given: Defn.GivenAlias => report(given, score(given.body, 0))
+      case given: Defn.GivenAlias =>
+        val anchor = if (given.name.is[Name.Anonymous]) given.decltpe else given.name
+        report(anchor, score(given.body, 0))
     }.asPatch
 
-  private def hasBodyOwner(tree: Tree): Boolean = tree.parent.exists {
+  private def hasBodyOwner(tree: Tree)(implicit doc: SemanticDocument): Boolean = tree.parent.exists {
+    case call: Term.Apply if MUnitTestRegistration.body(call).nonEmpty => true
     case _: Template | _: Source | _: Pkg => false
     case _: Defn.Def | _: Defn.Val | _: Defn.Var | _: Defn.GivenAlias | _: Ctor.Secondary => true
     case parent => hasBodyOwner(parent)
@@ -45,20 +51,26 @@ final class CognitiveComplexity private (recursion: RecursiveMethods) extends Se
   private def score(tree: Tree, depth: Int)(implicit doc: SemanticDocument): Int = tree match {
     case branch: Term.If => scoreIf(branch, depth, isElseIf = false)
     case attempt: Term.Try =>
-      score(attempt.expr, depth) + attempt.cases.map(c => 1 + depth + score(c, depth + 1)).sum +
+      score(attempt.expr, depth) +
+        (if (attempt.cases.nonEmpty) 1 + depth + attempt.cases.map(score(_, depth + 1)).sum else 0) +
         attempt.finallyp.map(score(_, depth)).getOrElse(0)
     case attempt: Term.TryWithHandler =>
       score(attempt.expr, depth) + 1 + depth + score(attempt.catchp, depth + 1) +
         attempt.finallyp.map(score(_, depth)).getOrElse(0)
-    case _: Term.Match | _: Term.For | _: Term.ForYield | _: Term.While | _: Term.Do | _: Enumerator.Guard =>
+    case partial: Term.PartialFunction if isBranching(partial) =>
+      1 + depth + scoreChildren(partial, depth + 1)
+    case _: Term.Match | _: Term.SelectMatch | _: Term.For | _: Term.ForYield | _: Term.While | _: Term.Do |
+        _: Enumerator.Guard =>
       1 + depth + scoreChildren(tree, depth + 1)
     case branch: Case =>
       branch.cond.map(test => 1 + depth + score(test, depth + 1)).getOrElse(0) + score(branch.body, depth)
-    case definition: Defn.Def => score(definition.body, depth + 1)
+    case _: Defn.Def | _: Defn.GivenAlias => 0
     case _: Term.Function | _: Term.ContextFunction | _: Term.PartialFunction | _: Term.AnonymousFunction =>
       scoreChildren(tree, depth + 1)
+    case call: Term.Apply if MUnitTestRegistration.body(call).nonEmpty => 0
     case call: Term if binaryLogical(call).nonEmpty => scoreLogical(call, depth)
-    case call: Term.Apply if call.fun.symbol.owner.value == "scala/util/boundary." && call.fun.symbol.displayName == "break" =>
+    case call: Term.Apply if !call.fun.is[Term.Apply] &&
+        call.fun.symbol.owner.value == "scala/util/boundary." && call.fun.symbol.displayName == "break" =>
       1 + scoreChildren(call, depth)
     case _: Template => 0
     case _ => scoreChildren(tree, depth)
@@ -76,6 +88,16 @@ final class CognitiveComplexity private (recursion: RecursiveMethods) extends Se
 
   private def scoreChildren(tree: Tree, depth: Int)(implicit doc: SemanticDocument): Int =
     tree.children.map(score(_, depth)).sum
+
+  private def isBranching(partial: Term.PartialFunction): Boolean =
+    partial.cases.size > 1 || partial.cases.exists(c => c.cond.nonEmpty || isRefutable(c.pat))
+
+  private def isRefutable(pattern: Pat): Boolean = pattern match {
+    case _: Pat.Var | _: Pat.Wildcard => false
+    case tuple: Pat.Tuple => tuple.args.exists(isRefutable)
+    case Pat.Bind(_, nested) => isRefutable(nested)
+    case _ => true
+  }
 
   private def scoreLogical(root: Term, depth: Int)(implicit doc: SemanticDocument): Int = {
     def flatten(term: Term): List[Either[Term, String]] = binaryLogical(term) match {

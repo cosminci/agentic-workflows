@@ -10,10 +10,12 @@ final class ParameterCount(additionalCapabilities: Set[String]) extends Semantic
   private val limit = 5
   private val capabilities = additionalCapabilities ++ Set(
     "scala/math/Ordering#", "scala/math/Equiv#", "scala/math/Numeric#", "scala/math/Fractional#", "scala/math/Integral#",
+    "scala/package.Ordering#", "scala/package.Equiv#", "scala/package.Numeric#",
+    "scala/package.Fractional#", "scala/package.Integral#",
     "scala/reflect/ClassTag#", "scala/deriving/Mirror#", "scala/deriving/Mirror.Product#", "scala/deriving/Mirror.Sum#",
     "scala/deriving/Mirror.ProductOf#", "scala/deriving/Mirror.SumOf#",
     "scala/CanEqual#", "scala/ValueOf#", "scala/reflect/TypeTest#", "scala/reflect/Typeable#", "scala/util/NotGiven#",
-    "scala/<:<#", "scala/=:=#",
+    "scala/`<:<`#", "scala/`=:=`#",
     "cats/kernel/Eq#", "cats/kernel/Order#", "cats/kernel/Semigroup#", "cats/kernel/Monoid#",
     "cats/Functor#", "cats/Applicative#", "cats/Monad#", "cats/MonadError#",
     "cats/effect/kernel/Sync#", "cats/effect/kernel/Async#", "cats/effect/kernel/GenConcurrent#",
@@ -22,6 +24,10 @@ final class ParameterCount(additionalCapabilities: Set[String]) extends Semantic
     "cats/effect/package.Async#", "cats/effect/package.Sync#", "cats/effect/package.Concurrent#",
     "cats/effect/package.Temporal#", "cats/effect/package.MonadCancelThrow#",
     "cats/effect/kernel/package.MonadCancelThrow#",
+    "cats/effect/kernel/package.Concurrent#", "cats/effect/kernel/package.Temporal#",
+    "cats/effect/kernel/package.Spawn#", "cats/effect/package.Spawn#",
+    "cats/effect/package.Clock#", "cats/effect/package.MonadCancel#",
+    "cats/package.ApplicativeThrow#",
     "cats/ApplicativeError#", "cats/Parallel#", "cats/Show#", "cats/kernel/Hash#",
     "cats/effect/kernel/GenSpawn#", "cats/effect/std/Console#", "cats/effect/std/Random#", "cats/effect/std/UUIDGen#",
     "fs2/io/file/Files#", "fs2/io/net/Network#", "fs2/io/process/Processes#", "fs2/compression/Compression#",
@@ -73,24 +79,33 @@ final class ParameterCount(additionalCapabilities: Set[String]) extends Semantic
     else Patch.empty
   }
 
-  private def providesCapability(parameter: Term.Param)(implicit doc: SemanticDocument): Boolean =
+  private def providesCapability(parameter: Term.Param)(implicit doc: SemanticDocument): Boolean = {
     parameter.name.symbol.info.map(_.signature) match {
       case Some(ValueSignature(tpe)) if recognizedType(tpe) => true
       case _ => parameter.decltpe.exists(recognizedSyntax)
     }
+  }
 
   private def recognizedSyntax(tpe: Type)(implicit doc: SemanticDocument): Boolean = tpe match {
     case app: Type.Apply => recognizedSyntax(app.tpe)
+    case intersection: Type.With => recognizedSyntax(intersection.lhs) && recognizedSyntax(intersection.rhs)
+    case intersection: Type.ApplyInfix if intersection.op.value == "&" =>
+      recognizedSyntax(intersection.lhs) && recognizedSyntax(intersection.rhs)
     case annotated: Type.Annotate => recognizedSyntax(annotated.tpe)
     case capturing: Type.Capturing => recognizedSyntax(capturing.tpe)
     case refinement: Type.Refine => refinement.tpe.exists(recognizedSyntax)
     case alias: Type.BoundsAlias => recognizedSyntax(alias.bounds)
+    case ref if ref.productPrefix == "And" =>
+      val members = ref.children.collect { case member: Type => member }
+      members.nonEmpty && members.forall(recognizedSyntax)
     case ref => recognizedSymbol(ref.symbol, Set.empty)
   }
 
   private def recognizedType(tpe: SemanticType, seen: Set[Symbol] = Set.empty)(implicit doc: SemanticDocument): Boolean =
     tpe match {
       case TypeRef(_, symbol, _) => recognizedSymbol(symbol, seen)
+      case IntersectionType(types) => types.forall(recognizedType(_, seen))
+      case WithType(types) => types.forall(recognizedType(_, seen))
       case AnnotatedType(_, underlying) => recognizedType(underlying, seen)
       case StructuralType(underlying, _) => recognizedType(underlying, seen)
       case _ => false

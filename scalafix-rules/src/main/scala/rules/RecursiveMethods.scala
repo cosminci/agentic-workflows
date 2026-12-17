@@ -9,16 +9,19 @@ import scalafix.v1.Symbol
 
 private final class RecursiveMethods private (
     edges: Map[RecursiveMethods.Method, Set[RecursiveMethods.Method]],
-    sources: Set[RecursiveMethods.SourceKey]
+    sources: Set[RecursiveMethods.SourceKey],
+    definitions: Map[RecursiveMethods.DefinitionLocation, RecursiveMethods.Method]
 ) {
-  import RecursiveMethods.Method
+  import RecursiveMethods.{DefinitionLocation, Method}
 
-  def contains(symbol: Symbol, source: Input): Boolean =
-    if (symbol.isNone) false
-    else if (symbol.isLocal) sources.find(key =>
+  def contains(name: Name, source: Input): Boolean =
+    sources.find(key =>
       (source.syntax == key.path || source.syntax.endsWith(s"/${key.path}")) && source.text == key.text
-    ).exists(key => reachesSelf(Method(symbol, Some(key))))
-    else reachesSelf(Method(symbol, None))
+    ).exists { key =>
+      RecursiveMethods.ranges(name).iterator
+        .flatMap(range => definitions.get(DefinitionLocation(key, range)))
+        .exists(reachesSelf)
+    }
 
   private def reachesSelf(start: Method): Boolean = {
     val pending = mutable.ArrayDeque.from(edges.getOrElse(start, Set.empty))
@@ -34,15 +37,23 @@ private final class RecursiveMethods private (
 
 private object RecursiveMethods {
   private final case class SourceKey(path: String, text: String)
+  private final case class DefinitionLocation(source: SourceKey, range: Range)
   private final case class Method(symbol: Symbol, localSource: Option[SourceKey])
-  private final case class Body(method: Method, calls: Set[Method], references: Set[Method], acceptsBareCall: Boolean)
+  private final case class Body(
+      source: SourceKey,
+      method: Method,
+      nameRanges: List[Range],
+      calls: Set[Method],
+      references: Set[Method],
+      acceptsBareCall: Boolean
+  )
 
-  val empty: RecursiveMethods = new RecursiveMethods(Map.empty, Set.empty)
+  val empty: RecursiveMethods = new RecursiveMethods(Map.empty, Set.empty, Map.empty)
 
   def read(classpath: List[Path], dialect: Dialect): Either[String, RecursiveMethods] = {
     val documents = Map.newBuilder[SourceKey, TextDocument]
     ProjectSemanticDocuments.foreach(classpath) { doc =>
-      documents += (SourceKey(URI.create(doc.uri).getPath, doc.text) -> doc)
+      documents += (SourceKey(sourcePath(doc.uri), doc.text) -> doc)
     }
     val sources = documents.result()
     sources.iterator.foldLeft[Either[String, List[Body]]](Right(Nil)) { case (indexed, (source, doc)) =>
@@ -53,7 +64,10 @@ private object RecursiveMethods {
       val edges = bodies.iterator.map { body =>
         body.method -> (body.calls.intersect(methods) ++ body.references.intersect(bareCalls))
       }.toMap
-      new RecursiveMethods(edges, sources.keySet)
+      val definitions = bodies.iterator.flatMap { body =>
+        body.nameRanges.iterator.map(range => DefinitionLocation(body.source, range) -> body.method)
+      }.toMap
+      new RecursiveMethods(edges, sources.keySet, definitions)
     }
   }
 
@@ -66,7 +80,7 @@ private object RecursiveMethods {
         val references = occurrences(doc, SymbolOccurrence.Role.REFERENCE)
         val deferred = deferredReferences(doc, definitions.valuesIterator.map(_.value).toSet)
         def find(name: Name, index: Map[Range, Symbol]): Option[Method] = {
-          range(name).flatMap(index.get)
+          ranges(name).iterator.flatMap(index.get).take(1).toList.headOption
             .map(symbol => Method(symbol, Option.when(symbol.isLocal)(source)))
         }
         Right(tree.collect {
@@ -86,7 +100,7 @@ private object RecursiveMethods {
                 case call: Term.ApplyUnary =>
                   record(call.op)
                   call.children.foreach(visit)
-                case name: Term.Name if !range(bareTarget(name)).exists(deferred) =>
+                case name: Term.Name if !ranges(bareTarget(name)).exists(deferred) =>
                   find(name, references).foreach(names += _)
                 case _ => node.children.foreach(visit)
               }
@@ -94,7 +108,7 @@ private object RecursiveMethods {
               val acceptsBareCall = definition.paramClauseGroups.flatMap(_.paramClauses).forall { clause =>
                 clause.mod.exists(mod => mod.is[Mod.Using] || mod.is[Mod.Implicit])
               }
-              Body(method, calls.result(), names.result(), acceptsBareCall)
+              Body(source, method, ranges(definition.name), calls.result(), names.result(), acceptsBareCall)
             }
         }.flatten)
       case error: Parsed.Error => Left(s"CognitiveComplexity could not parse ${doc.uri}: ${error.message}")
@@ -129,10 +143,23 @@ private object RecursiveMethods {
     }.toSet
   }
 
-  private def range(tree: Tree): Option[Range] = {
+  private def ranges(tree: Tree): List[Range] = {
     val pos = tree.pos
-    Option.when(pos != Position.None)(Range(pos.startLine, pos.startColumn, pos.endLine, pos.endColumn))
+    if (pos == Position.None) Nil
+    else {
+      val backticked = pos.text.length >= 2 && pos.text.head == '`' && pos.text.last == '`'
+      val exact = Range(pos.startLine, pos.startColumn, pos.endLine, pos.endColumn)
+      if (backticked)
+        List(exact, Range(pos.startLine, pos.startColumn + 1, pos.endLine, pos.endColumn - 1))
+      else List(exact)
+    }
   }
+
+  private def sourcePath(value: String): String =
+    try URI.create(value).getPath
+    catch {
+      case _: IllegalArgumentException => value
+    }
 
   @annotation.tailrec
   private def bareTarget(term: Term): Term = term.parent match {

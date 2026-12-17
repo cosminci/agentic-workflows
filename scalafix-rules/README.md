@@ -9,8 +9,9 @@ Each rule has its own file in the top-level [`rules` package](src/main/scala/rul
 In `0.9.0`, direct references to `agentic.*` rule classes must change to `rules.*`. Short rule names, configuration keys, and lint behavior are unchanged.
 
 Version `0.10.0` adds the opt-in `ParameterCount`, `ControlNesting`, and `CognitiveComplexity` rules.
+Version `0.10.1` corrects Scala 3 capability aliases, MUnit test-body handling, and control-flow scoring.
 
-Semantic rules require SemanticDB. Scalafix diagnostics explain what to investigate when a rule fires. See the [Scala 3 fixtures](smoke/src/test/scala) for exact triggers and controls.
+Semantic rules require SemanticDB. Select `ParameterCount` in `Compile` only; select `ControlNesting` and `CognitiveComplexity` in both `Compile` and `Test`. The complexity rules score MUnit test bodies as independent definitions. Scalafix diagnostics explain what to investigate when a rule fires. See the [Scala 3 fixtures](smoke/src/test/scala) for exact triggers and controls.
 
 | Rule | Flags |
 | --- | --- |
@@ -40,7 +41,7 @@ Semantic rules require SemanticDB. Scalafix diagnostics explain what to investig
 
 - **Nesting:** Count callbacks with blocks or decisions. A callback that only reads a field or calls a method does not add a nesting level.
 
-- **Cognitive complexity:** A Scala `match` counts once. A `catch` case counts as a catch clause, and a pattern or comprehension guard counts as a conditional. Add `-semanticdb-text` to the Scala 3 compiler options so the rule can distinguish calls from method references and detect recursion across files. The rule does not infer dispatch through overrides or function values.
+- **Cognitive complexity:** A Scala `match` or partial function counts once. A `catch` block counts once regardless of its cases; a pattern or comprehension guard counts as a conditional. Add `-semanticdb-text` to the Scala 3 compiler options so the rule can distinguish calls from method references and detect recursion across files. The rule does not infer dispatch through overrides or function values.
 
 - **Boolean arguments:** `NamedSentinelArguments` checks project methods, factories and constructors by SemanticDB definition, regardless of package. Test needs Compile metadata for calls into production code; see [the smoke build](smoke/build.sbt) for sbt 2 wiring. Named arguments, Boolean variables, tuple literals and single-argument clauses are outside its scope.
 
