@@ -1,22 +1,10 @@
 package rules
 
-import metaconfig.Configured
 import scala.meta._
 import scalafix.v1._
 
-final class CognitiveComplexity private (recursion: RecursiveMethods) extends SemanticRule("CognitiveComplexity") {
-  def this() = this(RecursiveMethods.empty)
-
+final class CognitiveComplexity extends SemanticRule("CognitiveComplexity") {
   private val limit = 15
-
-  override def withConfiguration(config: Configuration): Configured[Rule] =
-    config.conf.getOrElse("dialectOverride")(Map.empty[String, Boolean]).andThen { overrides =>
-      val dialect = dialects.Scala3Future.withAllowCaptureChecking(overrides.getOrElse("allowCaptureChecking", false))
-      RecursiveMethods.read(config.scalacClasspath.map(_.toNIO), dialect) match {
-        case Right(methods) => Configured.ok(new CognitiveComplexity(methods))
-        case Left(message) => Configured.error(message)
-      }
-    }
 
   override def fix(implicit doc: SemanticDocument): Patch =
     doc.tree.collect {
@@ -26,7 +14,7 @@ final class CognitiveComplexity private (recursion: RecursiveMethods) extends Se
       case definition: Defn.Def =>
         val base = score(definition.body, 0)
         if (base < limit) Patch.empty
-        else report(definition.name, base + (if (recursion.contains(definition.name, doc.input)) 1 else 0))
+        else report(definition.name, base + (if (DirectRecursion.isRecursive(definition)) 1 else 0))
       case ctor: Ctor.Secondary => report(ctor.name, scoreChildren(ctor, 0))
       case value: Defn.Val if !hasBodyOwner(value) => report(value.pats.head, score(value.rhs, 0))
       case variable: Defn.Var if !hasBodyOwner(variable) =>

@@ -1,7 +1,6 @@
 scalaVersion := "3.10.0"
 semanticdbEnabled := true
 semanticdbVersion := scalafixSemanticdb.revision
-scalacOptions += "-semanticdb-text"
 lazy val compileSemanticdbJar = taskKey[File]("Package production SemanticDB for Test Scalafix")
 compileSemanticdbJar := Def.uncached {
   (Compile / compile).value

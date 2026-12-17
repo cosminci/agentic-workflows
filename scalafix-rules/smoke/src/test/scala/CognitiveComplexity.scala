@@ -62,27 +62,3 @@ object CognitiveComplexity:
     if n == 5 then () else ()
     if n == 6 then () else ()
     if n > 7 then ComplexityPartner.cycle(n - 1)
-
-  def local(using Int): Unit =
-    def nudge(using Int): Unit = localCycle
-    def localCycle(using n: Int): Unit =
-      if n == 0 then () else ()
-      if n == 1 then () else ()
-      if n == 2 then () else ()
-      if n == 3 then () else ()
-      if n == 4 then () else ()
-      if n == 5 then () else ()
-      if n == 6 then () else ()
-      if n > 7 then nudge
-    localCycle
-
-  def deferred(using n: Int): Unit =
-    val reference: Int ?=> Unit = deferred
-    if n == 0 then () else ()
-    if n == 1 then () else ()
-    if n == 2 then () else ()
-    if n == 3 then () else ()
-    if n == 4 then () else ()
-    if n == 5 then () else ()
-    if n == 6 then () else ()
-    if n > 7 then ()

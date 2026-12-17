@@ -32,17 +32,6 @@ object CognitiveComplexityEdgeCases:
     if true then ()
     boundary.break(1)(using label)
 
-  def `backticked recursion`(n: Int): Int =
-    if n == 0 then 0 else ()
-    if n == 1 then 0 else ()
-    if n == 2 then 0 else ()
-    if n == 3 then 0 else ()
-    if n == 4 then 0 else ()
-    if n == 5 then 0 else ()
-    if n == 6 then 0 else ()
-    if n > 7 then `backticked recursion`(n - 1)
-    n
-
   def partialFunction(value: Int): Int =
     List(value).collect {
       case 1 => 1
@@ -92,72 +81,7 @@ object CognitiveComplexityEdgeCases:
     val partial: Int => Int = curried(n)
     partial(y)
 
-  object ExtensionHost:
-    extension (n: Int)
-      def moduleReference: Int =
-        if n == 0 then () else ()
-        if n == 1 then () else ()
-        if n == 2 then () else ()
-        if n == 3 then () else ()
-        if n == 4 then () else ()
-        if n == 5 then () else ()
-        if n == 6 then () else ()
-        if n == 7 then ()
-        val reference: Int => Int = ExtensionHost.moduleReference
-        reference(n)
-
-      def moduleCall: Int =
-        if n == 0 then () else ()
-        if n == 1 then () else ()
-        if n == 2 then () else ()
-        if n == 3 then () else ()
-        if n == 4 then () else ()
-        if n == 5 then () else ()
-        if n == 6 then () else ()
-        if n == 7 then ()
-        ExtensionHost.moduleCall(n - 1)
-
-      def receiverCall: Int =
-        if n == 0 then () else ()
-        if n == 1 then () else ()
-        if n == 2 then () else ()
-        if n == 3 then () else ()
-        if n == 4 then () else ()
-        if n == 5 then () else ()
-        if n == 6 then () else ()
-        if n == 7 then ()
-        (n - 1).receiverCall
-
-      def bareCall: Int =
-        if n == 0 then () else ()
-        if n == 1 then () else ()
-        if n == 2 then () else ()
-        if n == 3 then () else ()
-        if n == 4 then () else ()
-        if n == 5 then () else ()
-        if n == 6 then () else ()
-        if n == 7 then ()
-        bareCallPartner
-
-      def bareCallPartner: Int = bareCall
-
-  object ThisHost:
-    extension (n: Int)
-      def thisReference: Int =
-        if n == 0 then () else ()
-        if n == 1 then () else ()
-        if n == 2 then () else ()
-        if n == 3 then () else ()
-        if n == 4 then () else ()
-        if n == 5 then () else ()
-        if n == 6 then () else ()
-        if n == 7 then ()
-        val reference: Int => Int = this.thisReference
-        reference(n)
-
-  def runNow(body: Int ?=> Unit)(using n: Int): Unit = body
-
-  def contextArgumentRecursion(using n: Int): Unit =
+  def callThroughThis[A](n: Int)(value: A)(using order: Ordering[A]): A =
     if n == 0 then () else ()
     if n == 1 then () else ()
     if n == 2 then () else ()
@@ -166,7 +90,20 @@ object CognitiveComplexityEdgeCases:
     if n == 5 then () else ()
     if n == 6 then () else ()
     if n == 7 then ()
-    runNow { contextArgumentRecursion }
+    this.callThroughThis[A](n - 1)(value)(using order)
+
+  def callOverload(n: Int): Int =
+    if n == 0 then () else ()
+    if n == 1 then () else ()
+    if n == 2 then () else ()
+    if n == 3 then () else ()
+    if n == 4 then () else ()
+    if n == 5 then () else ()
+    if n == 6 then () else ()
+    if n == 7 then ()
+    callOverload(n.toString)
+
+  private def callOverload(text: String): Int = text.length
 
   def curriedContext(n: Int)(using Int): Int =
     if n == 0 then () else ()
@@ -180,7 +117,9 @@ object CognitiveComplexityEdgeCases:
     val deferred: Int ?=> Int = curriedContext(n)
     n
 
-  def contextArgumentBinding(using n: Int): Unit =
+  def runNow(body: Int ?=> Unit)(using n: Int): Unit = body
+
+  def storeContextFunction(using n: Int): Unit =
     if n == 0 then () else ()
     if n == 1 then () else ()
     if n == 2 then () else ()
@@ -190,8 +129,8 @@ object CognitiveComplexityEdgeCases:
     if n == 6 then () else ()
     if n == 7 then ()
     runNow {
-      val result = contextArgumentBinding
-      result
+      val saved: Int ?=> Unit = storeContextFunction
+      ()
     }
 
   def anonymousArgumentComplexity(n: Int): Int =
@@ -220,7 +159,7 @@ object CognitiveComplexityEdgeCases:
     boundary.break[Int](1)(using label)
 
   extension (n: Int)
-    infix def curriedStep(m: Int)(acc: Int): Int =
+    def callExtension(m: Int): Unit =
       if n == 0 then () else ()
       if n == 1 then () else ()
       if n == 2 then () else ()
@@ -228,5 +167,4 @@ object CognitiveComplexityEdgeCases:
       if n == 4 then () else ()
       if n == 5 then () else ()
       if n == 6 then () else ()
-      if n == 7 then ()
-      (n curriedStep (m - 1))(acc + 1)
+      if m > 7 then callExtension(m - 1)

@@ -22,7 +22,7 @@ Select `ParameterCount` in `Compile` only. Select `ControlNesting` and `Cognitiv
 | Rule | Flags |
 | --- | --- |
 | `AdapterCodecVisibility` | Circe or Tapir codecs exposed outside their owner |
-| `CognitiveComplexity` | Definitions with [SonarSource cognitive complexity](https://www.sonarsource.com/docs/CognitiveComplexity.pdf) above 15 |
+| `CognitiveComplexity` | Definitions with cognitive complexity above 15, based on the [SonarSource definition](https://www.sonarsource.com/docs/CognitiveComplexity.pdf) |
 | `ControlNesting` | Control structures and lambdas nested more than three levels in one definition; `else if` stays flat |
 | `MultilineAssertion` | Multiline calls to selected MUnit and ScalaTest assertions |
 | `MultilineComprehensionStep` | Multiline generators, bindings, or guards |
@@ -44,7 +44,7 @@ Select `ParameterCount` in `Compile` only. Select `ControlNesting` and `Cognitiv
 
 - **Parameters:** Constructor fields count, including case-class and enum-case fields. Context bounds and `using` parameters count unless their resolved type provides a general tool, such as a clock, or type evidence, such as `Ordering[A]`. By-name parameters and transparent aliases, including generic aliases such as `type Id[A] = A`, resolve to their underlying type. Register project-owned types in `ParameterCount.additionalCapabilities` by their full SemanticDB symbols. Do not register business ports, settings, or specific resources such as locks and database connections.
 
-- **Cognitive complexity:** A Scala `match` or partial function counts once. A `catch` block counts once regardless of its cases; a pattern or comprehension guard counts as a conditional. A refutable single-case MUnit fixture callback counts as a `match`. Add `-semanticdb-text` to the Scala 3 compiler options of every module that produces SemanticDB, including upstream `dependsOn` modules; the rule stops with an error when a document on the classpath lacks source text. The rule uses that text to detect recursion across files. Recursion counts when a definition calls itself directly, through other methods or through an anonymous class constructor argument. A call must supply every explicit parameter clause, including the receiver of an extension method called through its module; partial application, method references and `this.f` references do not count. A method referenced as a context function counts as a call when it is passed as an argument, such as `supervised { loop }`, because such arguments usually run at once. The rule does not infer dispatch through overrides or function values.
+- **Cognitive complexity:** A Scala `match` or partial function counts once. A `catch` block counts once regardless of its cases; a pattern or comprehension guard counts as a conditional. A refutable single-case MUnit fixture callback counts as a `match`. Unlike SonarSource, the rule counts only direct self-calls such as `loop(n - 1)` or `this.loop(n - 1)` that SemanticDB resolves to the same method. The call must supply every declared argument list, including any `using` list. The rule does not follow indirect cycles, extension calls, partial applications, or bare references. It does not require `-semanticdb-text`.
 
 - **Nesting:** A callback adds a level only when its body contains a decision, including a nested callback that adds a level. Callbacks with several statements but no decision stay flat. A single-case partial function or MUnit fixture callback with a refutable pattern, such as `case Some(value) =>`, counts as a decision.
 
