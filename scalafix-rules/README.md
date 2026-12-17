@@ -8,7 +8,7 @@ Each rule has its own file in the top-level [`rules` package](src/main/scala/rul
 
 In `0.9.0`, direct references to `agentic.*` rule classes must change to `rules.*`. Short rule names, configuration keys, and lint behavior are unchanged.
 
-Version `0.11.0` adds the opt-in `ParameterCount` rule. Version `0.12.0` adds the opt-in `ControlNesting` rule. Version `0.13.0` adds the opt-in `CognitiveComplexity` rule. Versions `0.10.0` and `0.10.1` were previews of the metric rules; use `0.11.0` or later instead.
+Version `0.13.0` adds the opt-in `ParameterCount`, `ControlNesting` and `CognitiveComplexity` rules. Versions `0.10.0` and `0.10.1` were previews of these rules; use `0.13.0` or later instead.
 
 Semantic rules require SemanticDB. Enable it in each Scalafix project:
 
@@ -17,7 +17,7 @@ semanticdbEnabled := true
 semanticdbVersion := scalafixSemanticdb.revision
 ```
 
-Select `ParameterCount` in `Compile` only. Select `ControlNesting` and `CognitiveComplexity` in both `Compile` and `Test`; they treat each MUnit test body as its own definition. Scalafix diagnostics explain what to investigate when a rule fires. See the [Scala 3 fixtures](smoke/src/test/scala) for exact triggers and controls.
+Select the metric rules in both `Compile` and `Test`. `ControlNesting` and `CognitiveComplexity` treat each MUnit test body as its own definition. Each diagnostic names the design smells to check before you add an exclusion. See the [Scala 3 fixtures](smoke/src/test/scala) for exact triggers and controls.
 
 | Rule | Flags |
 | --- | --- |
