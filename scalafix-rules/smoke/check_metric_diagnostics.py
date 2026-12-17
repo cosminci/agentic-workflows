@@ -22,6 +22,7 @@ EXPECTED = {
         ("ParameterCountEdgeCases.scala", 23, "6"),
         ("ParameterCountEdgeCases.scala", 29, "6"),
         ("ParameterCountEdgeCases.scala", 32, "6"),
+        ("ParameterCountEdgeCases.scala", 34, "6"),
     ]),
 }
 DIAGNOSTIC = re.compile(r"[/\\]([^/\\]+\.scala):(\d+):\d+: error: \[(\w+)\] [^0-9]*(\d+)")

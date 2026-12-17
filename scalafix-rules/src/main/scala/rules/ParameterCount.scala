@@ -2,10 +2,13 @@ package rules
 
 import metaconfig.{Configured, Conf}
 import scala.meta._
+import scala.meta.internal.{semanticdb => s}
+import scalafix.internal.v1.SymtabFromProtobuf
 import scalafix.v1._
 
-final class ParameterCount(additionalCapabilities: Set[String]) extends SemanticRule("ParameterCount") {
-  def this() = this(Set.empty)
+final class ParameterCount private (additionalCapabilities: Set[String], projectAliases: Map[String, s.Signature])
+    extends SemanticRule("ParameterCount") {
+  def this() = this(Set.empty, Map.empty)
 
   private val limit = 5
   private val capabilities = additionalCapabilities ++ Set(
@@ -37,7 +40,9 @@ final class ParameterCount(additionalCapabilities: Set[String]) extends Semantic
   override def withConfiguration(config: Configuration): Configured[Rule] =
     config.conf.getOrElse("ParameterCount")(Conf.Obj(Nil): Conf) match {
       case Configured.Ok(settings) =>
-        settings.getOrElse("additionalCapabilities")(List.empty[String]).map(symbols => new ParameterCount(symbols.toSet))
+        settings.getOrElse("additionalCapabilities")(List.empty[String]).map { symbols =>
+          new ParameterCount(symbols.toSet, ParameterCount.projectAliases(config.scalacClasspath.map(_.toNIO)))
+        }
       case error: Configured.NotOk => error
     }
 
@@ -124,12 +129,35 @@ final class ParameterCount(additionalCapabilities: Set[String]) extends Semantic
     bindings.get(symbol) match {
       case Some(recognize) => recognize()
       case None =>
-        capabilities(symbol.value) || (!symbol.isNone && !seen(symbol) && symbol.info.filterNot(_.isOpaque).exists {
-          _.signature match {
-            case TypeSignature(parameters, lower, upper) if lower == upper =>
-              recognizedType(upper, seen + symbol, bindings ++ parameters.map(_.symbol).zip(arguments))
-            case _ => false
-          }
+        capabilities(symbol.value) || (!symbol.isNone && !seen(symbol) && signature(symbol).exists {
+          case TypeSignature(parameters, lower, upper) if lower == upper =>
+            recognizedType(upper, seen + symbol, bindings ++ parameters.map(_.symbol).zip(arguments))
+          case _ => false
         })
     }
+
+  // The classpath symbol table cannot read Scala 3 aliases from other files, so project SemanticDB supplies them.
+  private def signature(symbol: Symbol)(implicit doc: SemanticDocument): Option[Signature] =
+    symbol.info match {
+      case Some(info) => Option.unless(info.isOpaque)(info.signature)
+      case None => projectAliases.get(symbol.value).map(SymtabFromProtobuf(doc).ssignature)
+    }
+}
+
+private object ParameterCount {
+  def projectAliases(classpath: List[java.nio.file.Path]): Map[String, s.Signature] = {
+    val aliases = Map.newBuilder[String, s.Signature]
+    ProjectSemanticDocuments.foreach(classpath) { document =>
+      document.symbols.foreach { info =>
+        info.signature match {
+          case signature: s.TypeSignature if !Symbol(info.symbol).isLocal &&
+              (info.properties & s.SymbolInformation.Property.OPAQUE.value) == 0 &&
+              signature.lowerBound == signature.upperBound =>
+            aliases += info.symbol -> signature
+          case _ =>
+        }
+      }
+    }
+    aliases.result()
+  }
 }
