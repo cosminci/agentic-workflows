@@ -32,3 +32,6 @@ object ParameterCountEdgeCases:
   def aliasedDependency(a: Int, b: Int, c: Int, d: Int, e: Int)(using Id[Settings]): Int = a
   def crossFileCapabilityAlias(a: Int, b: Int, c: Int, d: Int, e: Int)(using SharedOrdering[Int]): Int = a
   def crossFileDependencyAlias(a: Int, b: Int, c: Int, d: Int, e: Int)(using SharedSettings): Int = a
+  def typeLambdaCapability[F[_]: [G[_]] =>> cats.MonadError[G, Settings]](a: Int, b: Int, c: Int, d: Int, e: Int): Int = a
+  def typeLambdaDependency[F[_]: [G[_]] =>> Port[G]](a: Int, b: Int, c: Int, d: Int, e: Int): Int = a
+  trait Port[F[_]]
