@@ -23,6 +23,7 @@ EXPECTED = {
         ("ParameterCountEdgeCases.scala", 29, "6"),
         ("ParameterCountEdgeCases.scala", 32, "6"),
         ("ParameterCountEdgeCases.scala", 34, "6"),
+        ("ParameterCountEdgeCases.scala", 36, "6"),
     ]),
     "ControlNesting": Counter([
         ("ControlNesting.scala", 14, "4"),
