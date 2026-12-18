@@ -64,3 +64,38 @@ object EitherCondFixture:
 
   val followedByFlatMap = Either.cond(true, 1, "failed")
     .flatMap(value => Right(value + 1))
+
+object EitherTCondFixture:
+  import cats.data.EitherT
+  import cats.effect.IO
+
+  val positional = EitherT.cond[IO](
+    true,
+    1,
+    "failed"
+  )
+
+  val named = EitherT.cond[IO](
+    test = true,
+    right = 1,
+    left = "failed"
+  )
+
+  val explicitApply = EitherT.cond[IO].apply(
+    true,
+    1,
+    "failed"
+  )
+
+  val singleLine = EitherT.cond[IO](true, 1, "failed")
+
+  object Shadowed:
+    object EitherT:
+      def cond[F[_]](test: Boolean, right: => Int, left: => String): Option[Int] =
+        Option.when(test)(right)
+
+    val maybeCustom = EitherT.cond[IO](
+      test = true,
+      right = 1,
+      left = "failed"
+    )
