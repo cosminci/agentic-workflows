@@ -9,7 +9,7 @@ final class NoPositionalTupleSelectors extends SemanticRule("NoPositionalTupleSe
   override def fix(implicit doc: SemanticDocument): Patch =
     doc.tree.collect {
       case selection: Term.Select if tupleSelector.matches(selection.name.symbol.value) && insideCallback(selection) =>
-        DesignSignal.error(selection.name, "Tuple index hides the field's role. Look for interchangeable values; use a named pattern.")
+        DesignSignal.error(selection.name, "Tuple index hides the role of the value. Possible smells: a tuple instead of a domain type; interchangeable values of one type. Use a named pattern.")
     }.asPatch
 
   private def insideCallback(tree: Tree): Boolean =

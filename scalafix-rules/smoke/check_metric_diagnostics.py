@@ -18,6 +18,7 @@ EXPECTED = {
         ("ParameterCount.scala", 33, "6"),
         ("ParameterCount.scala", 37, "6"),
         ("ParameterCount.scala", 45, "6"),
+        ("ParameterCount.scala", 54, "7"),
         ("ParameterCountEdgeCases.scala", 21, "6"),
         ("ParameterCountEdgeCases.scala", 23, "6"),
         ("ParameterCountEdgeCases.scala", 29, "6"),
@@ -25,6 +26,7 @@ EXPECTED = {
         ("ParameterCountEdgeCases.scala", 34, "6"),
         ("ParameterCountEdgeCases.scala", 36, "6"),
     ]),
+    "ParameterCount.max": Counter([("ParameterCount.scala", 54, "7")]),
     "ControlNesting": Counter([
         ("CognitiveComplexity.scala", 11, "4"),
         ("CognitiveComplexity.scala", 27, "4"),
@@ -37,6 +39,11 @@ EXPECTED = {
         ("ControlNestingEdgeCases.scala", 62, "4"),
         ("MUnitMetricCases.scala", 49, "4"),
         ("MUnitMetricCases.scala", 70, "4"),
+    ]),
+    "ControlNesting.max": Counter([
+        ("CognitiveComplexity.scala", 13, "5"),
+        ("CognitiveComplexity.scala", 29, "5"),
+        ("ControlNestingEdgeCases.scala", 63, "5"),
     ]),
     "CognitiveComplexity": Counter([
         ("CognitiveComplexity.scala", 20, "16"),
@@ -51,14 +58,16 @@ EXPECTED = {
         ("MUnitMetricCases.scala", 52, "16"),
         ("MUnitMetricCases.scala", 73, "17"),
     ]),
+    "CognitiveComplexity.max": Counter([("MUnitMetricCases.scala", 73, "17")]),
 }
 DIAGNOSTIC = re.compile(r"[/\\]([^/\\]+\.scala):(\d+):\d+: error: \[(\w+)\] [^0-9]*(\d+)")
 
 
 def main():
-    rule, log = sys.argv[1], Path(sys.argv[2]).read_text()
+    case, log = sys.argv[1], Path(sys.argv[2]).read_text()
+    rule = case.split(".")[0]
     actual = Counter((file, int(line), score) for file, line, found, score in DIAGNOSTIC.findall(log) if found == rule)
-    expected = EXPECTED[rule]
+    expected = EXPECTED[case]
 
     if "ScalafixFailed: LinterError" not in log:
         sys.exit("Expected Scalafix to fail on lint errors.")

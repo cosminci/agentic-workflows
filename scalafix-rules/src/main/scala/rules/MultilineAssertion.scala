@@ -54,11 +54,11 @@ final class MultilineAssertion(additionalAssertions: Set[String], additionalExce
   private def report(call: Term, symbol: String, arguments: List[Term])(implicit doc: SemanticDocument): Patch =
     if (additionalExceptionAssertions(symbol) || matches(exceptionApis, symbol) ||
         munit(symbol, Set("intercept", "interceptMessage")))
-      DesignSignal.error(call, "Multiline exception assertion: look for setup that can throw first. Prepare inputs outside; check only the operation under test.")
+      DesignSignal.error(call, "Multiline exception assertion. Possible smells: setup that can throw inside the check; several operations under test.")
     else if (additionalAssertions(symbol) || matches(assertionApis, symbol) ||
         (matches(matcherEntrypoints, symbol) && arguments.exists(supportedMatcher)) ||
         munit(symbol, Set("assert", "assertEquals", "assertNotEquals", "assertNoDiff")))
-      DesignSignal.error(call, "Multiline assertion: look for setup or actions inside the check. Name large operands only when that makes the full outcome clearer.")
+      DesignSignal.error(call, "Multiline assertion. Possible smells: setup or actions inside the check; an expected value built inside the check; several outcomes in one check.")
     else Patch.empty
 
   private def supportedMatcher(operand: Term)(implicit doc: SemanticDocument): Boolean =

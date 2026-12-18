@@ -43,10 +43,10 @@ final class NamedSentinelArguments private (projectSymbols: Set[Symbol]) extends
     if (arguments.size < 2) Patch.empty
     else arguments.collect {
       case argument if boolean && booleanLiteral(argument) =>
-        DesignSignal.error(argument, "Positional Boolean hides its parameter role. Name the argument. Look for flags that combine separate operations.")
+        DesignSignal.error(argument, "Positional Boolean literal hides its parameter role. Possible smells: a flag that selects behavior; a primitive instead of a domain type.")
       case argument if sentinel(argument) =>
         DesignSignal.error(argument,
-          "Positional empty, zero or Unit value hides its parameter role; this often signals interchangeable primitive or optional fields. Name the argument or model the role with a domain type.")
+          "Positional empty, zero or Unit value hides its parameter role. Possible smells: an API that asks for more than it needs; an empty value that stands for a separate case; a primitive instead of a domain type.")
     }.asPatch
 
   private def inRootPackage(tree: Tree, symbol: Symbol): Boolean =

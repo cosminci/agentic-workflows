@@ -16,5 +16,5 @@ final class NoPredefRequire extends SemanticRule("NoPredefRequire") {
 
   private def report(call: Term) =
     DesignSignal.error(call,
-      "Hidden exception: look for unowned invariants or narrowing before validation. Validate at the boundary or in the type; keep rejection explicit.")
+      "require throws an exception the type does not show. Possible smells: validation instead of parsing at the boundary; the types allow invalid states; an invariant without an owner. Do not replace it with another throw or assert.")
 }

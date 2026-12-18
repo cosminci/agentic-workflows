@@ -10,6 +10,8 @@ In `0.9.0`, direct references to `agentic.*` rule classes must change to `rules.
 
 Version `0.13.0` adds the opt-in `ParameterCount`, `ControlNesting` and `CognitiveComplexity` rules. Versions `0.10.0` and `0.10.1` were previews of these rules; use `0.13.0` or later instead.
 
+Version `0.14.0` adds a `max` setting to the metric rules and names one to four possible design smells in each design diagnostic.
+
 Semantic rules require SemanticDB. Enable it in each Scalafix project:
 
 ```scala
@@ -17,13 +19,15 @@ semanticdbEnabled := true
 semanticdbVersion := scalafixSemanticdb.revision
 ```
 
-Select the metric rules in both `Compile` and `Test`. `ControlNesting` and `CognitiveComplexity` treat each MUnit test body as its own definition. Each diagnostic names the design smells to check before you add an exclusion. See the [Scala 3 fixtures](smoke/src/test/scala) for exact triggers and controls.
+Design diagnostics name one to four possible smells to check before you add an exclusion. `PreferCatsSyntax` and the `map` case of `SimplifiedForYield` are readability-only: they put wrapping after the value. See the [Scala 3 fixtures](smoke/src/test/scala) for exact triggers and controls.
+
+Select the metric rules in both `Compile` and `Test`. `ControlNesting` and `CognitiveComplexity` treat each MUnit test body as its own definition.
 
 | Rule | Flags |
 | --- | --- |
 | `AdapterCodecVisibility` | Circe or Tapir codecs exposed outside their owner |
-| `CognitiveComplexity` | Definitions with cognitive complexity above 15, based on the [SonarSource definition](https://www.sonarsource.com/docs/CognitiveComplexity.pdf) |
-| `ControlNesting` | Control structures and lambdas nested more than three levels in one definition; `else if` stays flat |
+| `CognitiveComplexity` | Definitions with cognitive complexity above 15 by default, based on the [SonarSource definition](https://www.sonarsource.com/docs/CognitiveComplexity.pdf) |
+| `ControlNesting` | Control structures and lambdas nested more than three levels by default in one definition; `else if` stays flat |
 | `MultilineAssertion` | Multiline calls to selected MUnit and ScalaTest assertions |
 | `MultilineComprehensionStep` | Multiline generators, bindings, or guards |
 | `MultilineEitherCond` | Multiline `Either.cond` calls |
@@ -34,11 +38,13 @@ Select the metric rules in both `Compile` and `Test`. `ControlNesting` and `Cogn
 | `NoPositionalTupleSelectors` | Numeric tuple selectors in inline callbacks, including callbacks returned from blocks |
 | `NoPredefRequire` | Both `Predef.require` overloads, including infix and aliases |
 | `OptionEitherBindingNames` | `Option` without `maybeX`; `Either` without a `Result` suffix |
-| `ParameterCount` | More than five parameters across a method or constructor's parameter lists |
+| `ParameterCount` | More than five parameters by default across a method or constructor's parameter lists |
 | `PreferCatsSyntax` | Selected factories and sleep-then-effect sequences |
 | `SimplifiedForYield` | One named generator with no guards or bindings |
 
 ### Boundaries worth keeping
+
+- **Metric limits:** Set `ParameterCount.max`, `ControlNesting.max` or `CognitiveComplexity.max` to change a limit. A higher limit weakens the gate; see [guardrails](../.agents/skills/agentic-engineering/principles.md#guardrails) for its approval.
 
 - **Codecs:** Set `owners` or `adapterPackages`; use `sharedOwners` for genuine sharing. Codec subtypes and constructor fields count, not ordinary parameters.
 
@@ -79,4 +85,4 @@ To verify a candidate, publish it to a temporary Maven repository and use it in 
 
 For other rule fixtures, set `Test / scalafixConfig` to the corresponding file. With `named-sentinel-arguments.conf`, expect twelve existing sentinel diagnostics and ten Boolean diagnostics. `BooleanOwnership.scala` must report the three project calls on lines 7–9 and leave the library constructor alone. Expect nine diagnostics with `codec.conf`, seven with `either-cond.conf`, three with `simplified-for-yield.conf` and nine with `no-predef-require.conf`. With `option-either-binding-names.conf`, expect fifteen diagnostics in `OptionEitherBindingNames.scala`.
 
-For a metric rule, set `Test / scalafixConfig` to its file, such as `parameter-count.conf`. Run `Test / scalafix --check` and save its output to `metrics.log`. Run `python3 check_metric_diagnostics.py ParameterCount metrics.log` with the rule name to check its exact findings and the nonzero lint result.
+For a metric rule, set `Test / scalafixConfig` to its file, such as `parameter-count.conf`. Run `Test / scalafix --check` and save its output to `metrics.log`. Run `python3 check_metric_diagnostics.py ParameterCount metrics.log` with the rule name to check its exact findings and the nonzero lint result. To check a changed limit, repeat with `parameter-count-max.conf` and the case name `ParameterCount.max`.

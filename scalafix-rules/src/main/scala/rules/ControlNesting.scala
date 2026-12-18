@@ -1,10 +1,16 @@
 package rules
 
+import metaconfig.{Configured, Conf}
 import scala.meta._
 import scalafix.v1._
 
-final class ControlNesting extends SemanticRule("ControlNesting") {
-  private val limit = 3
+final class ControlNesting private (limit: Int) extends SemanticRule("ControlNesting") {
+  def this() = this(3)
+
+  override def withConfiguration(config: Configuration): Configured[Rule] =
+    config.conf.getOrElse("ControlNesting")(Conf.Obj(Nil): Conf)
+      .andThen(DesignSignal.limit(_, limit))
+      .map(new ControlNesting(_))
 
   override def fix(implicit doc: SemanticDocument): Patch =
     check(doc.tree, depth = 0)
@@ -61,6 +67,6 @@ final class ControlNesting extends SemanticRule("ControlNesting") {
 
   private def report(tree: Tree, depth: Int): Patch =
     if (depth == limit + 1)
-      DesignSignal.error(tree, s"Control nesting reaches $depth levels (maximum $limit). Look for a loop or callback body that does a whole job, error handling inside the main path, a match that the matched type should own, or several test scenarios in one body.")
+      DesignSignal.error(tree, s"Control nesting reaches $depth levels (maximum $limit). Possible smells: mixed abstraction levels; failures handled inline instead of propagated; the types allow invalid states; several test scenarios in one test.")
     else Patch.empty
 }

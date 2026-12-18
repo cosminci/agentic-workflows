@@ -6,11 +6,10 @@ import scala.meta.internal.{semanticdb => s}
 import scalafix.internal.v1.SymtabFromProtobuf
 import scalafix.v1._
 
-final class ParameterCount private (additionalCapabilities: Set[String], projectAliases: Map[String, s.Signature])
+final class ParameterCount private (limit: Int, additionalCapabilities: Set[String], projectAliases: Map[String, s.Signature])
     extends SemanticRule("ParameterCount") {
-  def this() = this(Set.empty, Map.empty)
+  def this() = this(5, Set.empty, Map.empty)
 
-  private val limit = 5
   private val capabilities = additionalCapabilities ++ Set(
     "scala/math/Ordering#", "scala/math/Equiv#", "scala/math/Numeric#", "scala/math/Fractional#", "scala/math/Integral#",
     "scala/package.Ordering#", "scala/package.Equiv#", "scala/package.Numeric#",
@@ -40,8 +39,9 @@ final class ParameterCount private (additionalCapabilities: Set[String], project
   override def withConfiguration(config: Configuration): Configured[Rule] =
     config.conf.getOrElse("ParameterCount")(Conf.Obj(Nil): Conf) match {
       case Configured.Ok(settings) =>
-        settings.getOrElse("additionalCapabilities")(List.empty[String]).map { symbols =>
-          new ParameterCount(symbols.toSet, ParameterCount.projectAliases(config.scalacClasspath.map(_.toNIO)))
+        DesignSignal.limit(settings, limit).product(settings.getOrElse("additionalCapabilities")(List.empty[String])).map {
+          case (max, symbols) =>
+            new ParameterCount(max, symbols.toSet, ParameterCount.projectAliases(config.scalacClasspath.map(_.toNIO)))
         }
       case error: Configured.NotOk => error
     }
@@ -80,7 +80,7 @@ final class ParameterCount private (additionalCapabilities: Set[String], project
       else clause.values.size
     }.sum + types.flatMap(_.bounds.context).count(tpe => !recognizedSyntax(tpe))
     if (count > limit)
-      DesignSignal.error(name, s"$count parameters (maximum $limit). Look for values that travel together and form a missing type, flags or modes that select behavior, dependencies the owner should hold, or test setup that belongs in a fixture.")
+      DesignSignal.error(name, s"$count parameters (maximum $limit). Possible smells: the types allow invalid states; a wire DTO instead of a codec for the domain type; a flat product type without logical groups; an API that asks for more than it needs.")
     else Patch.empty
   }
 

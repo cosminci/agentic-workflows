@@ -13,7 +13,7 @@ final class PreferCatsSyntax extends SemanticRule("PreferCatsSyntax") {
   private val sleep = SymbolMatcher.normalized("cats/effect/IO.sleep.", "cats/effect/kernel/GenTemporal#sleep.")
   private val sequenceRight = SymbolMatcher.normalized("cats/effect/IO#`*>`.", "cats/syntax/ApplyOps#`*>`.")
   private val lazySequenceRight = SymbolMatcher.normalized("cats/effect/IO#`>>`.", "cats/syntax/FlatMapOps#`>>`.")
-  private val delayByMessage = "Use effect.delayBy(duration) instead of sequencing a sleep before the effect."
+  private val delayByMessage = "Write effect.delayBy(duration) instead of sequencing a sleep before the effect."
   private val fromEither = SymbolMatcher.normalized("cats/effect/IO.fromEither.")
   private val fromOption = SymbolMatcher.normalized("cats/effect/IO.fromOption.")
   private val fromTry = SymbolMatcher.normalized("cats/effect/IO.fromTry.")
@@ -24,30 +24,30 @@ final class PreferCatsSyntax extends SemanticRule("PreferCatsSyntax") {
   override def fix(implicit doc: SemanticDocument): Patch =
     doc.tree.collect {
       case call: Term.ApplyInfix =>
-        timedSequence(call.lhs, call.op.symbol).fold(Patch.empty)(DesignSignal.error(call, _))
+        timedSequence(call.lhs, call.op.symbol).fold(Patch.empty)(DesignSignal.readability(call, _))
       case call: Term.Apply =>
         val symbol = call.fun.symbol
         val message = timedApplication(call.fun).orElse {
           if (some.matches(symbol))
-            Some("Use Option[A] and .some if absence is valid, or use A directly if the value is required. Type an inline function if needed.")
+            Some("Write value.some instead of Some(value). Type an inline function if needed.")
           else if (option.matches(symbol) && call.argClause.values.exists(isNullLiteral))
-            Some("Use none[A] for a known absent value.")
-          else if (right.matches(symbol)) Some("Use .asRight for a successful Either value.")
-          else if (left.matches(symbol)) Some("Use .asLeft for a failed Either value.")
-          else if (raise.matches(symbol)) Some("Use .raiseError with the error as the receiver.")
-          else if (pure.matches(symbol)) Some("Use .pure with the value as the receiver.")
+            Some("Write none[A] instead of Option(null).")
+          else if (right.matches(symbol)) Some("Write value.asRight instead of Right(value).")
+          else if (left.matches(symbol)) Some("Write error.asLeft instead of Left(error).")
+          else if (raise.matches(symbol)) Some("Write error.raiseError instead of passing the error to raiseError.")
+          else if (pure.matches(symbol)) Some("Write value.pure instead of passing the value to pure.")
           else if (fromEither.matches(symbol) || fromTry.matches(symbol) ||
               (fromOption.matches(symbol) && !continuedApplication(call)))
-            Some("Use .liftTo[IO] with the value as the receiver.")
+            Some("Write value.liftTo[IO] instead of IO.fromEither, IO.fromTry or IO.fromOption; pass the error for an Option.")
           else if (eitherT.matches(symbol) && !inHelper(call, "eitherT"))
-            Some("Use the project's .eitherT extension on the effect.")
+            Some("Write effect.eitherT with the project's extension instead of EitherT(effect).")
           else if (eitherTFromPure.matches(symbol))
-            Some("Keep pure decisions outside EitherT. Handle the result where effectful work starts.")
+            Some("Write either.toEitherT[F] instead of EitherT.fromEither, rightT or leftT; build the Either with .asRight or .asLeft.")
           else if (liftF.matches(symbol) && !inHelper(call, "lift"))
-            Some("Use the project's .lift extension on the effect.")
+            Some("Write effect.lift with the project's extension instead of EitherT.liftF(effect).")
           else None
         }
-        message.fold(Patch.empty)(DesignSignal.error(call, _))
+        message.fold(Patch.empty)(DesignSignal.readability(call, _))
     }.asPatch
 
   private def isSleep(term: Term)(implicit doc: SemanticDocument): Boolean =
