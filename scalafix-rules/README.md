@@ -10,7 +10,7 @@ In `0.9.0`, direct references to `agentic.*` rule classes must change to `rules.
 
 Version `0.13.0` adds the opt-in `ParameterCount`, `ControlNesting` and `CognitiveComplexity` rules. Versions `0.10.0` and `0.10.1` were previews of these rules; use `0.13.0` or later instead.
 
-Version `0.14.0` adds a `max` setting to the metric rules and names one to four possible design smells in each design diagnostic.
+Version `0.15.0` adds a `max` setting to the metric rules, names one to four possible design smells in each design diagnostic, and extends `MultilineEitherCond` to `EitherT.cond`. Version `0.14.0` was not published.
 
 Semantic rules require SemanticDB. Enable it in each Scalafix project:
 
@@ -30,7 +30,7 @@ Select the metric rules in both `Compile` and `Test`. `ControlNesting` and `Cogn
 | `ControlNesting` | Control structures and lambdas nested more than three levels by default in one definition; `else if` stays flat |
 | `MultilineAssertion` | Multiline calls to selected MUnit and ScalaTest assertions |
 | `MultilineComprehensionStep` | Multiline generators, bindings, or guards |
-| `MultilineEitherCond` | Multiline `Either.cond` calls |
+| `MultilineEitherCond` | Multiline `Either.cond` and `EitherT.cond` calls |
 | `NamedSentinelArguments` | Positional Boolean literals, zero, `""`, `None`, `Nil`, `Option.empty`, or `()` in multi-argument project calls; positional `()` in `Either.cond` |
 | `NoMixedForComprehensionBindings` | `=` in a `for` that also uses `<-` |
 | `NoMultilineExpressionsInParentheses` | Multiline expressions or steps inside `()` |
@@ -83,6 +83,6 @@ Publish releases with sbt `publish` to a Maven-layout directory, then commit the
 
 To verify a candidate, publish it to a temporary Maven repository and use it in the `smoke` build. Run `Test / scalafix --check` and save its output to `assertions.log`. From `smoke`, run `python3 check_assertion_diagnostics.py assertions.log`. Set `Test / scalafixConfig` to `assertions.conf` and repeat with `--registered` to check the project-specific methods. Scalafix must exit with lint errors in both runs.
 
-For other rule fixtures, set `Test / scalafixConfig` to the corresponding file. With `named-sentinel-arguments.conf`, expect twelve existing sentinel diagnostics and ten Boolean diagnostics. `BooleanOwnership.scala` must report the three project calls on lines 7–9 and leave the library constructor alone. Expect nine diagnostics with `codec.conf`, seven with `either-cond.conf`, three with `simplified-for-yield.conf` and nine with `no-predef-require.conf`. With `option-either-binding-names.conf`, expect fifteen diagnostics in `OptionEitherBindingNames.scala`.
+For other rule fixtures, set `Test / scalafixConfig` to the corresponding file. With `named-sentinel-arguments.conf`, expect twelve existing sentinel diagnostics and ten Boolean diagnostics. `BooleanOwnership.scala` must report the three project calls on lines 7–9 and leave the library constructor alone. Expect nine diagnostics with `codec.conf`, ten with `either-cond.conf`, three with `simplified-for-yield.conf` and nine with `no-predef-require.conf`. With `option-either-binding-names.conf`, expect fifteen diagnostics in `OptionEitherBindingNames.scala`.
 
 For a metric rule, set `Test / scalafixConfig` to its file, such as `parameter-count.conf`. Run `Test / scalafix --check` and save its output to `metrics.log`. Run `python3 check_metric_diagnostics.py ParameterCount metrics.log` with the rule name to check its exact findings and the nonzero lint result. To check a changed limit, repeat with `parameter-count-max.conf` and the case name `ParameterCount.max`.
