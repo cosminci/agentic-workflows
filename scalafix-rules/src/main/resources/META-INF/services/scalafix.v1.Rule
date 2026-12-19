@@ -2,6 +2,7 @@ rules.ParameterCount
 rules.MultilineComprehensionStep
 rules.NoMixedForComprehensionBindings
 rules.MultilineEitherCond
+rules.MultilineOptionWhen
 rules.SimplifiedForYield
 rules.NoPredefRequire
 rules.NoMultilineExpressionsInParentheses
