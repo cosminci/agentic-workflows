@@ -8,14 +8,14 @@ final class MultilineOptionWhen extends SemanticRule("MultilineOptionWhen") {
 
   override def fix(implicit doc: SemanticDocument): Patch =
     doc.tree.collect {
-      case call: Term.Apply if name(call.fun).nonEmpty => report(call, name(call.fun).get)
-      case infix: Term.ApplyInfix if name(infix.op).nonEmpty => report(infix, name(infix.op).get)
+      case call: Term.Apply if name(call.fun).nonEmpty => check(call, name(call.fun).get)
+      case infix: Term.ApplyInfix if name(infix.op).nonEmpty => check(infix, name(infix.op).get)
     }.asPatch
 
-  private def report(start: Term, name: String): Patch =
+  private def check(start: Term, displayName: String) =
     if (DesignSignal.multiline(chain(start)))
       DesignSignal.error(chain(start),
-        s"Multiline $name expression. Possible smells: a choice between two results written as an Option; several decisions in one condition; work inside a branch. Use if/else for a choice between two results.")
+        s"Multiline $displayName expression. Possible smells: a choice between two results written as an Option; several decisions in one condition; work inside a branch. Use if/else for a choice between two results.")
     else Patch.empty
 
   private def name(fun: Term)(implicit doc: SemanticDocument): Option[String] = fun match {
@@ -38,5 +38,5 @@ final class MultilineOptionWhen extends SemanticRule("MultilineOptionWhen") {
     case _ => term
   }
 
-  private def rightAssociative(infix: Term.ApplyInfix): Boolean = infix.op.value.endsWith(":")
+  private def rightAssociative(infix: Term.ApplyInfix) = infix.op.value.endsWith(":")
 }
