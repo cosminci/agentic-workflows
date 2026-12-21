@@ -43,8 +43,8 @@
 - If the maintainer declines, get missing decisions or continue when intent is clear.
 - Usual investigation and execution choices are in scope.
 - Examine UX in the application. If a necessary answer is missing, get agreement on an experiment's question, evidence and budget.
-- Use Haiku 5.5 as the experiment default after approval. Keep the 10-minute target and 15-minute active-work limit.
-- Get approval before more time or a different model. Tell the maintainer when the selected model is not available.
+- Keep the 10-minute target and 15-minute active-work limit.
+- Get approval before more time.
 - Examine the isolated, uncommitted experiment one time. Coverage is optional for the experiment.
 - Stop the experiment's services.
 - Remove the experiment's worktree unless the maintainer keeps it for a comparison with approval.
@@ -73,7 +73,6 @@
 
 - Examine a pattern's design before use. Use it when applicable to the task.
 - Complete [design-signal analysis](principles.md#guardrails) before edits.
-- For new behavior, add its tests as one group before production changes.
 - Make sure that the tests reject the intended missing behavior.
 - For the most consequential changed guarantee, name one plausible incorrect implementation. Verify that the owning test fails on the expected outcome with that implementation and passes with the correct one. Record both results in the test mapping. Use the existing test if it already distinguishes the two.
 - Complete a related code-and-test change before targeted validation.
