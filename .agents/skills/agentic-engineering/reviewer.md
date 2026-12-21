@@ -25,7 +25,9 @@ Keep tests, formatter results and precedent separate from architecture and desig
 
 1. **Check:** The implementing agent checks each applicable `CV` code against changed Scala production and test code. Include affected declarations, call sites and scenarios outside changed lines. Record the observed source with a `file:line` or `file:symbol` citation for each verdict. For an inapplicable code, record why.
 
-2. **Double-check:** After the last edit and formatting, the reviewer reads the final source and reconstructs the verdicts from the code. Start with call sites and observed outcomes, then trace to declarations and setup. Record the second verdict and its evidence separately; the first pass is not proof. For self-review, make this a separate pass; when independent review is required, the independent reviewer performs it.
+2. **Double-check:** After the last edit and formatting, the reviewer reads the final source and reconstructs the verdicts from the code. Start with call sites and observed outcomes, then trace to declarations and setup. Record the second verdict and its evidence separately; the first pass is not proof. For self-review, make this a separate pass.
+
+When execution makes independent review necessary, use one reviewer only for this pass. Give the remaining review to a different reviewer.
 
 Use the [Scala convention evidence table](templates/review.md#scala-convention-evidence). Include profile and local convention obligations from their owners. Use the actual gate configuration and result as evidence only for forms that the gate checks; check uncovered forms in both passes.
 
@@ -72,19 +74,19 @@ Any open finding fails the review, including architecture, convention and design
 ## Independent review
 
 - Keep one review phase per PR when independent review is mandatory.
-- Start a new reviewer that can receive messages. Save its ID and report path.
-- Run the reviewer on Claude Opus, or on another model family when Claude implemented the change. Record both model IDs in the report.
+- Start each review task with a new reviewer that can receive messages. Save the reviewer ID and report path for each task.
+- Record the implementer and reviewer model IDs in the report.
 - Give scope, baseline/candidate, maintainer intent, decisions, constraints, sources, open questions and report path.
 - Give one concrete question about the most consequential changed risk. Keep disputed questions open without a predetermined verdict.
 - Have the reviewer derive the expected behavior from the approved requirements and affected call sites before sharing the implementer's reasoning.
 - Record what the review found or resolved beyond existing checks, or record that it added no new evidence.
-- Require the reviewer to examine rules independently, including precedent applicability and affected document owners.
+- Require each reviewer to examine rules in scope independently, including precedent applicability and affected document owners.
 - Record a review status for each candidate file.
 - For each finding, give its rule, source location, effect and necessary correction.
 - Examine a suggestion's rule, evidence and effect before acceptance.
 - Correct findings or reject them with source evidence.
-- Send repairs and later edits to the same reviewer for focused verification.
-- If that reviewer is unavailable, give its replacement the saved report and open questions.
+- Send repairs and later edits to the affected reviewers for focused verification.
+- If a reviewer is unavailable, give the replacement the saved report and open questions.
 - Repeat the full review only after a maintainer decision.
 - Review grants neither edit nor merge permission.
 
